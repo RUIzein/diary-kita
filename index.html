@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 :root{
   --bg:#edf2f3; --card:#ffffff; --card2:#f4f8f8; --text:#16262c; --muted:#5c7078;
@@ -266,6 +267,80 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
 .toast svg{flex:none;margin-top:1px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 
+/* ---------- view tabs & GPS map ---------- */
+.view-tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:18px;width:fit-content;max-width:100%}
+.view-tabs button{border:none;background:transparent;border-radius:10px;padding:9px 18px;font-weight:800;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:8px;min-height:42px}
+.view-tabs button.active{background:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.view-tabs button.active{color:#06282a}}
+.gps-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gps-head h2{font-size:25px;letter-spacing:-.02em}
+.gps-head .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.gps-status{margin-left:auto}
+.chip.gps-off{background:var(--card2);color:var(--muted)}
+.chip.gps-search{background:var(--amber-soft);color:var(--amber)}
+.chip.gps-on{background:var(--green-soft);color:var(--green)}
+.chip.gps-err{background:var(--danger-soft);color:var(--danger)}
+.gps-controls{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.gps-controls .btn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.gps-controls .btn.recording{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+#gpsMap{height:520px;border-radius:18px;border:1px solid var(--border);z-index:1;background:var(--card2)}
+.gps-map-fallback{height:520px;border-radius:18px;border:1.5px dashed var(--border);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:26px;color:var(--muted);line-height:1.65}
+.gps-map-fallback b{color:var(--text);font-size:17px}
+.gps-alert{display:none;border-radius:13px;padding:12px 15px;font-size:14px;font-weight:600;line-height:1.6;margin-bottom:14px}
+.gps-alert.show{display:block}
+.gps-alert.err{background:var(--danger-soft);color:var(--danger)}
+.gps-alert.info{background:var(--blue-soft);color:var(--blue)}
+.gps-info{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:16px 0}
+.gps-info .stat{flex-direction:column;align-items:flex-start;gap:3px;padding:14px 16px}
+.gps-info .stat small{order:-1}
+.gps-info .stat b{font-size:17px;overflow-wrap:anywhere}
+.gps-privacy{font-size:13px;color:var(--muted);line-height:1.65;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px 15px;margin-bottom:18px}
+.gps-recbar{display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--danger-soft);color:var(--danger);
+  border-radius:13px;padding:11px 15px;font-weight:700;font-size:14px;margin-bottom:14px}
+.gps-recbar.show{display:flex}
+.gps-recbar .dot{width:11px;height:11px;border-radius:50%;background:var(--danger);animation:gpsPulse 1.2s ease-in-out infinite}
+@keyframes gpsPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.track-list{display:grid;gap:10px}
+.track-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.track-item .info{flex:1;min-width:180px}
+.track-item .info b{display:block;font-size:15px;overflow-wrap:anywhere}
+.track-item .info small{color:var(--muted);font-size:12.5px;line-height:1.6}
+.track-item .acts{display:flex;gap:7px;flex-wrap:wrap}
+.gps-section-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.gps-section-head h3{font-size:18px;flex:1}
+.gps-marker{position:relative;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none}
+.gps-marker .gps-label{position:absolute;left:50%;top:-4px;transform:translateX(-50%);color:#ffb26b;font-weight:800;
+  font-size:13px;letter-spacing:.04em;text-shadow:0 0 8px rgba(255,122,0,.9),0 1px 3px #000;white-space:nowrap}
+.gps-marker .gps-ring{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  border:2px solid rgba(255,140,0,.85);box-shadow:0 0 18px rgba(255,122,0,.75),inset 0 0 14px rgba(255,122,0,.45);
+  animation:gpsRing 1.8s ease-out infinite}
+@keyframes gpsRing{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.gps-marker .gps-dot{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#ffd9a8,#ff8a00 55%,#e65c00);border:3px solid #fff3e0;
+  box-shadow:0 0 22px 6px rgba(255,122,0,.85),0 2px 8px rgba(0,0,0,.5)}
+.gps-marker .gps-arrow{position:absolute;left:50%;top:50%;width:0;height:0;margin:-30px 0 0 -7px;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:14px solid #ff8a00;
+  transform-origin:7px 30px;filter:drop-shadow(0 0 6px rgba(255,122,0,.9))}
+.saved-marker{position:relative;width:40px;height:40px;margin:-20px 0 0 -20px}
+.saved-marker .sm-dot{position:absolute;left:50%;top:50%;width:19px;height:19px;margin:-9.5px 0 0 -9.5px;border-radius:50%;
+  background:#fff;border:4px solid #111;box-shadow:0 0 14px 3px rgba(255,255,255,.75),0 2px 6px rgba(0,0,0,.55)}
+.saved-marker .sm-badge{position:absolute;left:calc(50% + 6px);top:0;background:#0a0a0a;color:#fff;border:1.5px solid #e5322d;
+  border-radius:999px;font-size:11px;font-weight:800;line-height:1;padding:3px 7px;box-shadow:0 0 10px rgba(229,50,45,.55);white-space:nowrap}
+#gpsMap{background:#101214}
+#gpsView.panel-collapsed .gps-info,#gpsView.panel-collapsed .gps-privacy{display:none}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(10,12,13,.72)!important;color:#aeb8bc!important}
+.leaflet-control-attribution a{color:#cfd8db!important}
+@media (max-width:820px){
+  #gpsMap,.gps-map-fallback{height:430px}
+  .gps-info{grid-template-columns:repeat(2,1fr)}
+  .gps-head h2{font-size:21px}
+  .gps-status{margin-left:0}
+  .view-tabs{width:100%}
+  .view-tabs button{flex:1;justify-content:center;padding:9px 8px}
+  .gps-controls .btn{flex:1 1 auto}
+}
 @media (max-width:1020px){
   #appView.on{grid-template-columns:1fr}
   aside.sidebar{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:12px 16px;gap:12px;z-index:50}
@@ -345,6 +420,13 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
       <div><b>admin</b><small>Administrator</small></div>
     </div>
     <div class="side-nav-wrap">
+      <p class="side-label">Menu</p>
+      <nav class="side-nav" id="sideMenu">
+        <button type="button" data-view="notes" class="active"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Catatan Pekerjaan</button>
+        <button type="button" data-view="gps"><svg class="ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Peta GPS</button>
+      </nav>
+    </div>
+    <div class="side-nav-wrap">
       <p class="side-label">Status Catatan</p>
       <nav class="side-nav" id="sideNav">
         <button type="button" data-status-filter="" class="active"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Semua Catatan<span class="count" id="cntAll">0</span></button>
@@ -368,6 +450,18 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
   </aside>
 
   <main class="content">
+    <div class="view-tabs" role="tablist" aria-label="Menu Diary Kita">
+      <button type="button" role="tab" data-view="notes" class="active" aria-selected="true">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Catatan
+      </button>
+      <button type="button" role="tab" data-view="gps" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Peta GPS
+      </button>
+    </div>
+
+    <div id="notesView">
     <div class="topbar">
       <div>
         <h2>Catatan Pekerjaan</h2>
@@ -441,11 +535,111 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
         <button type="button" class="btn" id="emptyImportBtn">Import File</button>
       </div>
     </div>
+    </div><!-- /notesView -->
+
+    <div id="gpsView" class="hidden">
+      <div class="gps-head">
+        <div>
+          <h2>Peta GPS Realtime</h2>
+          <p class="sub">Marker oranye bergerak mengikuti posisi GPS perangkat ini.</p>
+        </div>
+        <span class="chip gps-off gps-status" id="gpsStatusChip">GPS belum aktif</span>
+      </div>
+
+      <div class="gps-alert" id="gpsAlert" role="alert"></div>
+
+      <div class="gps-controls">
+        <button type="button" class="btn primary" id="gpsStartBtn">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+          Mulai GPS Realtime
+        </button>
+        <button type="button" class="btn hidden" id="gpsStopBtn">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          Berhenti
+        </button>
+        <button type="button" class="btn" id="gpsFollowBtn" aria-pressed="true">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m3 11 19-8-8 19-2.5-8.5z"/></svg>
+          Ikuti saya
+        </button>
+        <button type="button" class="btn" id="gpsCenterBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Ke posisi saya
+        </button>
+        <button type="button" class="btn" id="gpsRecordBtn">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          <span id="gpsRecordLabel">Rekam Jejak</span>
+        </button>
+        <button type="button" class="btn" id="gpsThemeBtn" aria-pressed="true">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="gpsThemeLabel">Peta: Gelap</span>
+        </button>
+        <button type="button" class="btn" id="gpsPanelBtn" aria-expanded="true">
+          <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          <span id="gpsPanelLabel">Lipat panel</span>
+        </button>
+      </div>
+
+      <div class="gps-recbar" id="gpsRecBar">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Merekam jejak…</span>
+        <span id="gpsRecDistance">0 m</span>
+        <span id="gpsRecDuration">00:00</span>
+        <span id="gpsRecPoints">0 titik</span>
+      </div>
+
+      <div id="gpsMap" aria-label="Peta posisi GPS realtime"></div>
+      <div class="gps-map-fallback hidden" id="gpsMapFallback">
+        <b>Peta tidak bisa dimuat</b>
+        <p>Library peta gagal dimuat (koneksi internet mungkin terputus). GPS dan koordinat di bawah tetap berjalan — tekan <b>Mulai GPS Realtime</b>, lalu gunakan tombol salin koordinat atau buka di Google Maps.</p>
+      </div>
+
+      <div class="gps-info">
+        <div class="stat"><small>Latitude</small><b id="gpsLat">—</b></div>
+        <div class="stat"><small>Longitude</small><b id="gpsLng">—</b></div>
+        <div class="stat"><small>Akurasi</small><b id="gpsAcc">—</b></div>
+        <div class="stat"><small>Kecepatan</small><b id="gpsSpeed">—</b></div>
+        <div class="stat"><small>Arah</small><b id="gpsHeading">—</b></div>
+        <div class="stat"><small>Ketinggian</small><b id="gpsAlt">—</b></div>
+        <div class="stat"><small>Update terakhir</small><b id="gpsUpdated">—</b></div>
+        <div class="stat"><small>Status GPS</small><b id="gpsState">Belum aktif</b></div>
+      </div>
+
+      <div class="gps-controls">
+        <button type="button" class="btn primary" id="gpsSaveNoteBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Simpan titik ke catatan
+        </button>
+        <button type="button" class="btn" id="gpsCopyBtn">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Salin koordinat
+        </button>
+        <a class="btn" id="gpsGmapsBtn" href="#" target="_blank" rel="noopener">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+          Buka di Google Maps
+        </a>
+      </div>
+
+      <p class="gps-privacy">Privasi: posisi GPS hanya ditampilkan di browser perangkat ini dan tidak dikirim ke server mana pun pada versi ini. Jejak yang kamu simpan tersimpan di browser ini (IndexedDB), sama seperti catatan. Peta gelap dimuat dari CARTO &amp; OpenStreetMap (mode terang: OpenStreetMap).</p>
+
+      <div class="gps-section-head">
+        <h3>Jejak Tersimpan</h3>
+        <button type="button" class="btn small" id="gpsImportTrackBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          Import GPX/KML/GeoJSON/CSV
+        </button>
+      </div>
+      <div class="track-list" id="trackList"></div>
+      <div class="empty hidden" id="trackEmpty" style="padding:36px 22px">
+        <h3>Belum ada jejak tersimpan</h3>
+        <p>Tekan <b>Rekam Jejak</b> saat GPS aktif untuk merekam rute perjalananmu, atau import file GPX/KML/GeoJSON/CSV koordinat untuk ditampilkan di peta.</p>
+      </div>
+    </div><!-- /gpsView -->
   </main>
 </div>
 
 <input type="file" id="importInput" class="hidden" multiple />
 <input type="file" id="attachInput" class="hidden" multiple />
+<input type="file" id="trackImportInput" class="hidden" accept=".gpx,.kml,.geojson,.json,.csv,.tsv" />
 
 <!-- ============ EDITOR DRAWER ============ -->
 <div class="overlay" id="editorOverlay"></div>
@@ -627,6 +821,7 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
 <div id="printArea"></div>
 <div id="toasts" aria-live="polite"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
 /* ================= util ================= */
@@ -811,6 +1006,7 @@ $("authForm").addEventListener("submit",async function(ev){
   }finally{ btn.disabled=false; }
 });
 $("logoutBtn").addEventListener("click",async function(){
+  await stopGps(true);
   notes=[]; viewingId=null;
   $("appView").classList.remove("on");
   $("authView").style.display="flex";
@@ -828,6 +1024,9 @@ function revokeUrls(){ objectUrls.forEach(function(u){ try{URL.revokeObjectURL(u
 
 async function enterApp(){
   notes=await store.allNotes();
+  var savedTracks=await store.getMeta("gpsTracks");
+  gpsTracks=(savedTracks&&Array.isArray(savedTracks.tracks))?savedTracks.tracks:[];
+  renderTrackList();
   $("authView").style.display="none";
   $("appView").classList.add("on");
   $("todayLine").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -901,6 +1100,7 @@ function renderAll(){
       handleCardAction(el.getAttribute("data-act"), el.getAttribute("data-id"), el);
     });
   });
+  if(typeof refreshSavedPoints==="function") refreshSavedPoints();
   grid.querySelectorAll("img[data-att]").forEach(function(img){
     img.addEventListener("click",function(ev){
       ev.stopPropagation();
@@ -1320,7 +1520,8 @@ async function notesToBackup(list){
     out.push({id:n.id,title:n.title,date:n.date,category:n.category,location:n.location,status:n.status,
       body:n.body,pinned:!!n.pinned,createdAt:n.createdAt,updatedAt:n.updatedAt,attachments:atts});
   }
-  return {app:"Diary Kita",version:1,exportedAt:new Date().toISOString(),notes:out};
+  return {app:"Diary Kita",version:1,exportedAt:new Date().toISOString(),notes:out,
+    gpsTracks:(typeof gpsTracks!=="undefined"?gpsTracks:[])};
 }
 function csvCell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
 function notesToCsv(list){
@@ -1638,7 +1839,19 @@ function notesFromDelimited(text,delim,filename){
       status:status,body:body,pinned:false,createdAt:Date.now(),updatedAt:Date.now(),attachments:[]};
   });
 }
-var pendingBackup=null;
+var pendingBackup=null, pendingBackupTracks=null;
+async function applyBackupTracks(replace){
+  if(!pendingBackupTracks) return;
+  var incoming=pendingBackupTracks.filter(function(t){return t&&Array.isArray(t.points)&&t.points.length;});
+  if(replace){
+    gpsTracks=incoming;
+  }else{
+    var ids=new Set(gpsTracks.map(function(t){return t.id;}));
+    incoming.forEach(function(t){ if(!ids.has(t.id)) gpsTracks.push(t); });
+  }
+  pendingBackupTracks=null;
+  await saveTracks(); renderTrackList();
+}
 async function importFiles(files){
   var added=0, messages=[];
   for(var i=0;i<files.length;i++){
@@ -1656,9 +1869,11 @@ async function importFiles(files){
                 return {id:a.id||uid(),name:a.name||"lampiran",type:a.type||blob.type,size:a.size||blob.size,blob:blob};
               })};
           });
+          pendingBackupTracks=Array.isArray(data.gpsTracks)?data.gpsTracks:null;
           if(notes.length===0){
             for(var k=0;k<pendingBackup.length;k++){ await store.putNote(pendingBackup[k]); notes.push(pendingBackup[k]); }
             added+=pendingBackup.length; pendingBackup=null;
+            await applyBackupTracks(false);
             messages.push("Backup Diary Kita berhasil diimport.");
           }else{
             $("importChoiceText").textContent="File backup berisi "+pendingBackup.length+" catatan, sedangkan diary sekarang punya "+notes.length+" catatan. Gabung akan menambahkan catatan backup ke data sekarang. Ganti semua akan menghapus data sekarang lalu memakai isi backup.";
@@ -1717,7 +1932,7 @@ $("importMergeBtn").addEventListener("click",async function(){
     await store.putNote(n); notes.push(n);
   }
   toast(pendingBackup.length+" catatan backup digabung ke diary.");
-  pendingBackup=null; renderAll();
+  pendingBackup=null; await applyBackupTracks(false); renderAll();
 });
 $("importReplaceBtn").addEventListener("click",async function(){
   $("importChoiceWrap").classList.remove("open");
@@ -1725,12 +1940,673 @@ $("importReplaceBtn").addEventListener("click",async function(){
   await store.clearNotes(); notes=[];
   for(var i=0;i<pendingBackup.length;i++){ await store.putNote(pendingBackup[i]); notes.push(pendingBackup[i]); }
   toast("Data diganti dengan isi backup ("+pendingBackup.length+" catatan).");
-  pendingBackup=null; renderAll();
+  pendingBackup=null; await applyBackupTracks(true); renderAll();
 });
 $("importCancelBtn").addEventListener("click",function(){
-  $("importChoiceWrap").classList.remove("open"); pendingBackup=null;
+  $("importChoiceWrap").classList.remove("open"); pendingBackup=null; pendingBackupTracks=null;
   toast("Import backup dibatalkan.");
 });
+
+/* ================= PETA GPS REALTIME ================= */
+var gpsMap=null, gpsTileLayer=null, gpsTheme="dark", gpsTileErrors=0;
+var gpsMarker=null, gpsAccuracyCircle=null, gpsRouteLine=null, gpsRouteGlow=null;
+var gpsViewLine=null, gpsViewGlow=null, gpsViewEnds=[], gpsArcLayer=null, gpsSavedLayer=null;
+var gpsWatchId=null, gpsLastPos=null, gpsFollow=true, gpsFirstFix=true, gpsLastArcPos=null;
+var gpsTracks=[], gpsViewingTrackId=null;
+var gpsRecording=null, gpsRecTimer=null;
+
+function showView(view){
+  var isGps=view==="gps";
+  $("notesView").classList.toggle("hidden",isGps);
+  $("gpsView").classList.toggle("hidden",!isGps);
+  document.querySelectorAll(".view-tabs button").forEach(function(b){
+    var on=b.getAttribute("data-view")===view;
+    b.classList.toggle("active",on); b.setAttribute("aria-selected",on?"true":"false");
+  });
+  document.querySelectorAll("#sideMenu button").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-view")===view);
+  });
+  if(isGps){
+    initGpsMap();
+    setTimeout(function(){ if(gpsMap) gpsMap.invalidateSize(); },80);
+  }
+}
+document.querySelectorAll(".view-tabs button, #sideMenu button").forEach(function(b){
+  b.addEventListener("click",function(){ showView(b.getAttribute("data-view")); });
+});
+
+function tileLayerFor(theme){
+  if(theme==="dark"){
+    return L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
+      maxZoom:19, subdomains:"abcd",
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    });
+  }
+  return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  });
+}
+function setGpsTheme(theme,quiet){
+  gpsTheme=theme; gpsTileErrors=0;
+  $("gpsThemeLabel").textContent="Peta: "+(theme==="dark"?"Gelap":"Terang");
+  $("gpsThemeBtn").setAttribute("aria-pressed",theme==="dark"?"true":"false");
+  if(!gpsMap) return;
+  if(gpsTileLayer) gpsMap.removeLayer(gpsTileLayer);
+  gpsTileLayer=tileLayerFor(theme);
+  gpsTileLayer.on("tileerror",function(){
+    gpsTileErrors++;
+    if(gpsTheme==="dark" && gpsTileErrors>8){
+      setGpsTheme("light",true);
+      toast("Tile peta gelap gagal dimuat, beralih ke peta OpenStreetMap biasa.",true);
+    }
+  });
+  gpsTileLayer.addTo(gpsMap);
+  drawArcs(true);
+  if(!quiet) toast(theme==="dark"?"Peta mode gelap aktif.":"Peta mode terang aktif.");
+}
+$("gpsThemeBtn").addEventListener("click",function(){
+  initGpsMap();
+  setGpsTheme(gpsTheme==="dark"?"light":"dark");
+});
+$("gpsPanelBtn").addEventListener("click",function(){
+  var collapsed=$("gpsView").classList.toggle("panel-collapsed");
+  $("gpsPanelLabel").textContent=collapsed?"Tampilkan panel":"Lipat panel";
+  $("gpsPanelBtn").setAttribute("aria-expanded",collapsed?"false":"true");
+  setTimeout(function(){ if(gpsMap) gpsMap.invalidateSize(); },60);
+});
+
+function initGpsMap(){
+  if(gpsMap){ gpsMap.invalidateSize(); return true; }
+  if(typeof L==="undefined"){
+    $("gpsMap").classList.add("hidden");
+    $("gpsMapFallback").classList.remove("hidden");
+    return false;
+  }
+  $("gpsMap").classList.remove("hidden");
+  $("gpsMapFallback").classList.add("hidden");
+  gpsMap=L.map("gpsMap",{zoomControl:true,attributionControl:true});
+  gpsMap.setView([-2.5,118],5);
+  setGpsTheme(gpsTheme,true);
+  gpsArcLayer=L.layerGroup().addTo(gpsMap);
+  gpsSavedLayer=L.layerGroup().addTo(gpsMap);
+  if(gpsLastPos) updateGpsMarker(gpsLastPos,true);
+  refreshSavedPoints();
+  return true;
+}
+
+function setGpsStatus(state,label,alertText,alertKind){
+  var chip=$("gpsStatusChip");
+  chip.textContent=label;
+  chip.className="chip gps-status gps-"+state;
+  $("gpsState").textContent=label;
+  var alert=$("gpsAlert");
+  if(alertText){
+    alert.textContent=alertText;
+    alert.className="gps-alert show "+(alertKind||"info");
+  }else{
+    alert.className="gps-alert"; alert.textContent="";
+  }
+}
+function fmtCoord(v){ return (v==null||isNaN(v))?"—":Number(v).toFixed(6); }
+function fmtDistance(m){
+  if(m==null||isNaN(m)) return "—";
+  if(m<1000) return Math.round(m)+" m";
+  return (m/1000).toFixed(2).replace(".",",")+" km";
+}
+function fmtDuration(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  var mm=String(m).padStart(2,"0"), ss=String(sec).padStart(2,"0");
+  return h>0?(h+":"+mm+":"+ss):(mm+":"+ss);
+}
+function compassLabel(deg){
+  var dirs=["Utara","Timur Laut","Timur","Tenggara","Selatan","Barat Daya","Barat","Barat Laut"];
+  return dirs[Math.round(((deg%360)+360)%360/45)%8];
+}
+function haversine(a,b){
+  var R=6371000, dLat=(b.lat-a.lat)*Math.PI/180, dLng=(b.lng-a.lng)*Math.PI/180;
+  var s=Math.sin(dLat/2)*Math.sin(dLat/2)+
+    Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function bearingDeg(a,b){
+  var dLng=(b.lng-a.lng)*Math.PI/180;
+  var y=Math.sin(dLng)*Math.cos(b.lat*Math.PI/180);
+  var x=Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-
+        Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos(dLng);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+
+function gpsMarkerIcon(){
+  return L.divIcon({className:"",iconSize:[64,64],iconAnchor:[32,32],
+    html:'<div class="gps-marker"><span class="gps-label">Saya</span><span class="gps-ring"></span>'+
+         '<span class="gps-arrow" style="display:none"></span><span class="gps-dot"></span></div>'});
+}
+function updateGpsMarker(pos,center){
+  if(!gpsMap) return;
+  var latlng=[pos.lat,pos.lng];
+  if(!gpsMarker){
+    gpsMarker=L.marker(latlng,{icon:gpsMarkerIcon(),zIndexOffset:1000,interactive:false}).addTo(gpsMap);
+  }else{
+    gpsMarker.setLatLng(latlng);
+  }
+  var el=gpsMarker.getElement();
+  if(el){
+    var arrow=el.querySelector(".gps-arrow");
+    if(arrow){
+      if(pos.heading!=null && !isNaN(pos.heading)){
+        arrow.style.display="block";
+        arrow.style.transform="rotate("+pos.heading+"deg)";
+      }else arrow.style.display="none";
+    }
+  }
+  if(pos.accuracy!=null && !isNaN(pos.accuracy)){
+    if(!gpsAccuracyCircle){
+      gpsAccuracyCircle=L.circle(latlng,{radius:pos.accuracy,color:"#ff8a00",weight:1.5,
+        fillColor:"#ff8a00",fillOpacity:0.14,interactive:false}).addTo(gpsMap);
+    }else{
+      gpsAccuracyCircle.setLatLng(latlng);
+      gpsAccuracyCircle.setRadius(pos.accuracy);
+    }
+  }
+  if(center){
+    gpsMap.setView(latlng,Math.max(gpsMap.getZoom(),16));
+  }else if(gpsFollow){
+    gpsMap.panTo(latlng,{animate:true,duration:0.6});
+  }
+  drawArcs(false);
+}
+
+function parseCoordsFromText(text){
+  if(!text) return null;
+  var m=String(text).match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if(!m) return null;
+  var lat=parseFloat(m[1]), lng=parseFloat(m[2]);
+  if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
+  if(lat===0&&lng===0) return null;
+  return {lat:lat,lng:lng};
+}
+function savedPoints(){
+  var pts=[];
+  notes.forEach(function(n){
+    var c=parseCoordsFromText(n.location)||parseCoordsFromText(n.body);
+    if(c) pts.push({lat:c.lat,lng:c.lng,title:n.title||"Catatan",kind:"Catatan"});
+  });
+  gpsTracks.forEach(function(t){
+    if(t.points&&t.points.length){
+      pts.push({lat:t.points[0].lat,lng:t.points[0].lng,title:t.name||"Jejak",kind:"Jejak"});
+    }
+  });
+  return pts;
+}
+function refreshSavedPoints(){
+  if(!gpsMap||!gpsSavedLayer) return;
+  gpsSavedLayer.clearLayers();
+  savedPoints().forEach(function(p,i){
+    var icon=L.divIcon({className:"",iconSize:[40,40],iconAnchor:[20,20],
+      html:'<div class="saved-marker"><span class="sm-dot"></span><span class="sm-badge">'+(i+1)+'</span></div>'});
+    L.marker([p.lat,p.lng],{icon:icon})
+      .bindPopup("<b>"+esc(p.title)+"</b><br>"+esc(p.kind)+" · titik "+(i+1)+"<br>"+
+        p.lat.toFixed(6)+", "+p.lng.toFixed(6))
+      .addTo(gpsSavedLayer);
+  });
+  drawArcs(true);
+}
+function arcLatLngs(a,b){
+  var dLat=b.lat-a.lat, dLng=b.lng-a.lng;
+  var dist=Math.sqrt(dLat*dLat+dLng*dLng);
+  if(dist<0.0005) return [[a.lat,a.lng],[b.lat,b.lng]];
+  var bend=0.18;
+  var ctrl={lat:(a.lat+b.lat)/2-dLng*bend, lng:(a.lng+b.lng)/2+dLat*bend};
+  var out=[];
+  for(var i=0;i<=40;i++){
+    var t=i/40, u=1-t;
+    out.push([u*u*a.lat+2*u*t*ctrl.lat+t*t*b.lat,
+              u*u*a.lng+2*u*t*ctrl.lng+t*t*b.lng]);
+  }
+  return out;
+}
+function drawArcs(force){
+  if(!gpsMap||!gpsArcLayer) return;
+  if(!gpsLastPos){ gpsArcLayer.clearLayers(); gpsLastArcPos=null; return; }
+  if(!force && gpsLastArcPos && haversine(gpsLastArcPos,gpsLastPos)<15) return;
+  gpsLastArcPos={lat:gpsLastPos.lat,lng:gpsLastPos.lng};
+  gpsArcLayer.clearLayers();
+  var core=gpsTheme==="dark"?"#ffffff":"#0e7c7b";
+  savedPoints().forEach(function(p){
+    if(haversine(gpsLastPos,p)<5) return;
+    var pts=arcLatLngs(gpsLastPos,p);
+    L.polyline(pts,{color:core,weight:8,opacity:0.22,interactive:false}).addTo(gpsArcLayer);
+    L.polyline(pts,{color:core,weight:2.5,opacity:0.95,interactive:false}).addTo(gpsArcLayer);
+  });
+}
+
+function onGpsPosition(position){
+  var c=position.coords;
+  var prev=gpsLastPos;
+  var heading=(c.heading!=null&&!isNaN(c.heading))?c.heading:null;
+  if(heading==null && prev && haversine(prev,{lat:c.latitude,lng:c.longitude})>8){
+    heading=bearingDeg(prev,{lat:c.latitude,lng:c.longitude});
+  }
+  gpsLastPos={
+    lat:c.latitude, lng:c.longitude,
+    accuracy:(c.accuracy!=null?c.accuracy:null),
+    speed:(c.speed!=null&&!isNaN(c.speed))?c.speed:null,
+    heading:heading,
+    altitude:(c.altitude!=null&&!isNaN(c.altitude))?c.altitude:null,
+    ts:position.timestamp||Date.now()
+  };
+  $("gpsLat").textContent=fmtCoord(gpsLastPos.lat);
+  $("gpsLng").textContent=fmtCoord(gpsLastPos.lng);
+  $("gpsAcc").textContent=gpsLastPos.accuracy!=null?"± "+fmtDistance(gpsLastPos.accuracy):"—";
+  $("gpsSpeed").textContent=gpsLastPos.speed!=null?
+    (gpsLastPos.speed*3.6).toFixed(1).replace(".",",")+" km/jam":"—";
+  $("gpsHeading").textContent=gpsLastPos.heading!=null?
+    Math.round(gpsLastPos.heading)+"° "+compassLabel(gpsLastPos.heading):"—";
+  $("gpsAlt").textContent=gpsLastPos.altitude!=null?
+    gpsLastPos.altitude.toFixed(1).replace(".",",")+" m":"—";
+  $("gpsUpdated").textContent=new Date(gpsLastPos.ts).toLocaleTimeString("id-ID",
+    {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("gpsGmapsBtn").href="https://www.google.com/maps/search/?api=1&query="+
+    gpsLastPos.lat+","+gpsLastPos.lng;
+  setGpsStatus("on","GPS aktif");
+  initGpsMap();
+  updateGpsMarker(gpsLastPos,gpsFirstFix);
+  gpsFirstFix=false;
+  if(gpsRecording) addRecordPoint(gpsLastPos);
+}
+function onGpsError(err){
+  var msg;
+  if(err && err.code===1){
+    msg="Izin lokasi ditolak. Aktifkan izin lokasi untuk browser ini di pengaturan HP/laptop (ikon gembok di kolom alamat → Izin situs → Lokasi → Izinkan), lalu tekan Mulai GPS Realtime lagi.";
+    setGpsStatus("err","Izin lokasi ditolak",msg,"err");
+  }else if(err && err.code===2){
+    msg="Posisi GPS tidak tersedia saat ini. Pastikan GPS/lokasi perangkat menyala dan kamu berada di area dengan sinyal yang cukup, lalu coba lagi.";
+    setGpsStatus("err","GPS tidak tersedia",msg,"err");
+  }else if(err && err.code===3){
+    msg="GPS terlalu lama mencari posisi (timeout). Tetap di tempat terbuka sebentar, posisi akan dicoba lagi otomatis selama GPS aktif.";
+    setGpsStatus("search","Mencari sinyal GPS…",msg,"info");
+    return;
+  }else{
+    msg="GPS bermasalah: "+(err&&err.message?err.message:err);
+    setGpsStatus("err","GPS bermasalah",msg,"err");
+  }
+  if(err && (err.code===1||err.code===2)) stopGpsWatchOnly();
+}
+function stopGpsWatchOnly(){
+  if(gpsWatchId!=null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatchId);
+  gpsWatchId=null;
+  $("gpsStartBtn").classList.remove("hidden");
+  $("gpsStopBtn").classList.add("hidden");
+}
+function startGps(){
+  initGpsMap();
+  if(!navigator.geolocation){
+    setGpsStatus("err","GPS tidak tersedia",
+      "Browser/perangkat ini tidak mendukung geolocation, jadi posisi GPS tidak bisa ditampilkan. Coba buka Diary Kita di Chrome Android atau browser modern lain.","err");
+    return;
+  }
+  if(gpsWatchId!=null) return;
+  gpsFirstFix=!gpsLastPos;
+  setGpsStatus("search","Mencari sinyal GPS…",
+    "Meminta izin lokasi dan mencari posisi… Izinkan akses lokasi bila browser bertanya.","info");
+  $("gpsStartBtn").classList.add("hidden");
+  $("gpsStopBtn").classList.remove("hidden");
+  gpsWatchId=navigator.geolocation.watchPosition(onGpsPosition,onGpsError,{
+    enableHighAccuracy:true, maximumAge:1000, timeout:20000
+  });
+}
+async function stopGps(silent){
+  if(gpsRecording) await stopAndSaveRecording(true);
+  stopGpsWatchOnly();
+  if(!silent){
+    setGpsStatus("off","GPS berhenti",
+      gpsLastPos?"GPS dimatikan. Titik terakhir tetap ditampilkan di peta.":null,"info");
+    toast("GPS realtime dimatikan.");
+  }
+}
+$("gpsStartBtn").addEventListener("click",startGps);
+$("gpsStopBtn").addEventListener("click",function(){ stopGps(false); });
+$("gpsFollowBtn").addEventListener("click",function(){
+  gpsFollow=!gpsFollow;
+  this.setAttribute("aria-pressed",gpsFollow?"true":"false");
+  toast(gpsFollow?"Mode Ikuti saya aktif — peta mengikuti titikmu.":
+    "Mode Ikuti saya mati — peta bebas digeser.");
+  if(gpsFollow&&gpsLastPos&&gpsMap) gpsMap.panTo([gpsLastPos.lat,gpsLastPos.lng]);
+});
+$("gpsCenterBtn").addEventListener("click",function(){
+  if(!gpsLastPos){ toast("Posisi belum diketahui. Tekan Mulai GPS Realtime dulu ya, bos.",true); return; }
+  initGpsMap();
+  if(gpsMap) gpsMap.setView([gpsLastPos.lat,gpsLastPos.lng],Math.max(gpsMap.getZoom(),16));
+});
+
+/* ---- rekam jejak ---- */
+function drawRouteLine(points){
+  if(!gpsMap) return;
+  var latlngs=points.map(function(p){return [p.lat,p.lng];});
+  if(!gpsRouteGlow){
+    gpsRouteGlow=L.polyline(latlngs,{color:"#ff8a00",weight:9,opacity:0.25,interactive:false}).addTo(gpsMap);
+    gpsRouteLine=L.polyline(latlngs,{color:"#ff8a00",weight:4,opacity:0.95,interactive:false}).addTo(gpsMap);
+  }else{
+    gpsRouteGlow.setLatLngs(latlngs);
+    gpsRouteLine.setLatLngs(latlngs);
+  }
+}
+function updateRecBar(){
+  if(!gpsRecording) return;
+  $("gpsRecDistance").textContent=fmtDistance(gpsRecording.distance);
+  $("gpsRecDuration").textContent=fmtDuration(Date.now()-gpsRecording.startedAt);
+  $("gpsRecPoints").textContent=gpsRecording.points.length+" titik";
+}
+function addRecordPoint(pos){
+  var pts=gpsRecording.points;
+  var last=pts[pts.length-1];
+  var d=last?haversine(last,pos):0;
+  if(last && d<2 && (pos.ts-last.ts)<3000) return;
+  if(last) gpsRecording.distance+=d;
+  pts.push({lat:pos.lat,lng:pos.lng,ts:pos.ts,
+    accuracy:pos.accuracy,altitude:pos.altitude,speed:pos.speed});
+  drawRouteLine(pts);
+  updateRecBar();
+}
+function startRecording(){
+  initGpsMap();
+  if(gpsWatchId==null) startGps();
+  gpsRecording={startedAt:Date.now(),points:[],distance:0};
+  if(gpsLastPos) addRecordPoint(gpsLastPos);
+  $("gpsRecBar").classList.add("show");
+  $("gpsRecordBtn").classList.add("recording");
+  $("gpsRecordLabel").textContent="Berhenti & Simpan";
+  gpsRecTimer=setInterval(updateRecBar,1000);
+  updateRecBar();
+  toast("Merekam jejak… garis rute tergambar mengikuti pergerakanmu.");
+}
+async function stopAndSaveRecording(silent){
+  if(!gpsRecording) return;
+  var rec=gpsRecording;
+  gpsRecording=null;
+  if(gpsRecTimer){ clearInterval(gpsRecTimer); gpsRecTimer=null; }
+  $("gpsRecBar").classList.remove("show");
+  $("gpsRecordBtn").classList.remove("recording");
+  $("gpsRecordLabel").textContent="Rekam Jejak";
+  if(!rec.points.length){
+    if(!silent) toast("Jejak kosong karena posisi GPS belum didapat, jadi tidak disimpan.",true);
+    return;
+  }
+  var now=new Date();
+  var track={
+    id:uid(),
+    name:"Jejak "+now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+
+      " "+now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}),
+    createdAt:Date.now(), startedAt:rec.startedAt, endedAt:Date.now(),
+    distance:Math.round(rec.distance), points:rec.points
+  };
+  gpsTracks.unshift(track);
+  await saveTracks();
+  renderTrackList();
+  refreshSavedPoints();
+  if(!silent) toast("Jejak tersimpan: "+fmtDistance(track.distance)+", "+
+    fmtDuration(track.endedAt-track.startedAt)+", "+track.points.length+" titik.");
+}
+$("gpsRecordBtn").addEventListener("click",function(){
+  if(gpsRecording) stopAndSaveRecording(false);
+  else startRecording();
+});
+async function saveTracks(){
+  try{ await store.putMeta({key:"gpsTracks",tracks:gpsTracks}); }
+  catch(err){ toast("Gagal menyimpan jejak: "+(err&&err.message?err.message:err),true); }
+}
+function trackDistance(t){
+  if(t.distance!=null) return t.distance;
+  var d=0, pts=t.points||[];
+  for(var i=1;i<pts.length;i++) d+=haversine(pts[i-1],pts[i]);
+  return d;
+}
+function trackDuration(t){
+  var pts=t.points||[];
+  if(t.startedAt&&t.endedAt) return t.endedAt-t.startedAt;
+  if(pts.length>1&&pts[0].ts&&pts[pts.length-1].ts) return pts[pts.length-1].ts-pts[0].ts;
+  return null;
+}
+function renderTrackList(){
+  var box=$("trackList");
+  if(!box) return;
+  $("trackEmpty").classList.toggle("hidden",gpsTracks.length>0);
+  box.innerHTML=gpsTracks.map(function(t){
+    var dur=trackDuration(t);
+    return '<div class="track-item"><div class="info"><b>'+esc(t.name||"Jejak")+'</b>'+
+      '<small>'+esc(fmtDateTime(t.createdAt))+' · '+esc(fmtDistance(trackDistance(t)))+
+      (dur!=null?' · '+esc(fmtDuration(dur)):"")+' · '+(t.points||[]).length+' titik</small></div>'+
+      '<div class="acts">'+
+      '<button type="button" class="btn small" data-track-view="'+t.id+'">'+
+        (gpsViewingTrackId===t.id?"Sembunyikan":"Lihat di peta")+'</button>'+
+      '<button type="button" class="btn small" data-track-gpx="'+t.id+'">GPX</button>'+
+      '<button type="button" class="btn small" data-track-geojson="'+t.id+'">GeoJSON</button>'+
+      '<button type="button" class="btn small danger-ghost" data-track-del="'+t.id+'">Hapus</button>'+
+      '</div></div>';
+  }).join("");
+  box.querySelectorAll("[data-track-view]").forEach(function(b){
+    b.addEventListener("click",function(){ viewTrack(b.getAttribute("data-track-view")); });
+  });
+  box.querySelectorAll("[data-track-gpx]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=gpsTracks.find(function(x){return x.id===b.getAttribute("data-track-gpx");});
+      if(t) exportTrackGpx(t);
+    });
+  });
+  box.querySelectorAll("[data-track-geojson]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=gpsTracks.find(function(x){return x.id===b.getAttribute("data-track-geojson");});
+      if(t) exportTrackGeoJson(t);
+    });
+  });
+  box.querySelectorAll("[data-track-del]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var t=gpsTracks.find(function(x){return x.id===b.getAttribute("data-track-del");});
+      if(!t) return;
+      var ok=await showConfirm("Hapus jejak ini?",
+        "“"+(t.name||"Jejak")+"” ("+(t.points||[]).length+" titik) akan dihapus dari browser ini.","Ya, hapus");
+      if(!ok) return;
+      gpsTracks=gpsTracks.filter(function(x){return x.id!==t.id;});
+      if(gpsViewingTrackId===t.id) clearViewedTrack();
+      await saveTracks(); renderTrackList(); refreshSavedPoints();
+      toast("Jejak dihapus.");
+    });
+  });
+}
+function clearViewedTrack(){
+  if(gpsMap){
+    if(gpsViewLine) gpsMap.removeLayer(gpsViewLine);
+    if(gpsViewGlow) gpsMap.removeLayer(gpsViewGlow);
+    gpsViewEnds.forEach(function(m){ gpsMap.removeLayer(m); });
+  }
+  gpsViewLine=null; gpsViewGlow=null; gpsViewEnds=[]; gpsViewingTrackId=null;
+}
+function viewTrack(id){
+  if(gpsViewingTrackId===id){ clearViewedTrack(); renderTrackList(); return; }
+  var t=gpsTracks.find(function(x){return x.id===id;});
+  if(!t||!t.points||!t.points.length) return;
+  if(!initGpsMap()){ toast("Peta tidak bisa dimuat, jejak belum bisa ditampilkan.",true); return; }
+  clearViewedTrack();
+  gpsViewingTrackId=id;
+  var latlngs=t.points.map(function(p){return [p.lat,p.lng];});
+  gpsViewGlow=L.polyline(latlngs,{color:"#ffffff",weight:9,opacity:0.22,interactive:false}).addTo(gpsMap);
+  gpsViewLine=L.polyline(latlngs,{color:"#ff8a00",weight:4,opacity:0.95}).addTo(gpsMap);
+  gpsViewLine.bindPopup("<b>"+esc(t.name||"Jejak")+"</b><br>"+esc(fmtDistance(trackDistance(t)))+
+    " · "+t.points.length+" titik");
+  var start=L.circleMarker(latlngs[0],{radius:7,color:"#fff",weight:3,fillColor:"#2e8b57",fillOpacity:1})
+    .bindPopup("Titik awal").addTo(gpsMap);
+  var end=L.circleMarker(latlngs[latlngs.length-1],{radius:7,color:"#fff",weight:3,fillColor:"#cf3f3f",fillOpacity:1})
+    .bindPopup("Titik akhir").addTo(gpsMap);
+  gpsViewEnds=[start,end];
+  gpsMap.fitBounds(gpsViewLine.getBounds(),{padding:[36,36]});
+  renderTrackList();
+  $("gpsMap").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ---- export / import jejak ---- */
+function exportTrackGpx(t){
+  var pts=(t.points||[]).map(function(p){
+    return '      <trkpt lat="'+p.lat+'" lon="'+p.lng+'">'+
+      (p.altitude!=null?'<ele>'+p.altitude+'</ele>':"")+
+      (p.ts?'<time>'+new Date(p.ts).toISOString()+'</time>':"")+'</trkpt>';
+  }).join("\n");
+  var gpx='<?xml version="1.0" encoding="UTF-8"?>\n'+
+    '<gpx version="1.1" creator="Diary Kita" xmlns="http://www.topografix.com/GPX/1/1">\n'+
+    '  <metadata><name>'+esc(t.name||"Jejak Diary Kita")+'</name><time>'+
+    new Date(t.createdAt||Date.now()).toISOString()+'</time></metadata>\n'+
+    '  <trk><name>'+esc(t.name||"Jejak Diary Kita")+'</name><trkseg>\n'+pts+
+    '\n  </trkseg></trk>\n</gpx>';
+  downloadBlob(new Blob([gpx],{type:"application/gpx+xml"}),
+    "diary-kita-"+safeName(t.name||"jejak")+".gpx");
+  toast("File GPX jejak terunduh.");
+}
+function exportTrackGeoJson(t){
+  var feature={type:"Feature",
+    properties:{name:t.name||"Jejak Diary Kita",createdAt:t.createdAt||null,
+      distanceMeters:Math.round(trackDistance(t)),points:(t.points||[]).length},
+    geometry:{type:"LineString",
+      coordinates:(t.points||[]).map(function(p){
+        return p.altitude!=null?[p.lng,p.lat,p.altitude]:[p.lng,p.lat];
+      })}};
+  downloadBlob(new Blob([JSON.stringify({type:"FeatureCollection",features:[feature]},null,2)],
+    {type:"application/geo+json"}),"diary-kita-"+safeName(t.name||"jejak")+".geojson");
+  toast("File GeoJSON jejak terunduh.");
+}
+function validPoint(lat,lng,ts,alt){
+  lat=parseFloat(lat); lng=parseFloat(lng);
+  if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
+  var p={lat:lat,lng:lng};
+  if(ts){ var t=Date.parse(ts); if(!isNaN(t)) p.ts=t; }
+  if(alt!=null&&alt!==""&&!isNaN(parseFloat(alt))) p.altitude=parseFloat(alt);
+  return p;
+}
+function parseGpx(text){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  var nodes=Array.from(doc.getElementsByTagName("trkpt"));
+  if(!nodes.length) nodes=Array.from(doc.getElementsByTagName("rtept"));
+  if(!nodes.length) nodes=Array.from(doc.getElementsByTagName("wpt"));
+  return nodes.map(function(n){
+    var ele=n.getElementsByTagName("ele")[0], time=n.getElementsByTagName("time")[0];
+    return validPoint(n.getAttribute("lat"),n.getAttribute("lon"),
+      time?time.textContent:null,ele?ele.textContent:null);
+  }).filter(Boolean);
+}
+function parseKml(text){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  var pts=[];
+  Array.from(doc.getElementsByTagName("coordinates")).forEach(function(c){
+    c.textContent.trim().split(/\s+/).forEach(function(triple){
+      var parts=triple.split(",");
+      if(parts.length>=2){
+        var p=validPoint(parts[1],parts[0],null,parts[2]);
+        if(p) pts.push(p);
+      }
+    });
+  });
+  return pts;
+}
+function parseGeoJsonTrack(text){
+  var data=JSON.parse(text), pts=[];
+  function addCoords(coords){
+    (coords||[]).forEach(function(c){
+      if(Array.isArray(c)&&typeof c[0]==="number"){
+        var p=validPoint(c[1],c[0],null,c[2]);
+        if(p) pts.push(p);
+      }else if(Array.isArray(c)) addCoords(c);
+    });
+  }
+  function walk(g){
+    if(!g) return;
+    if(g.type==="FeatureCollection") (g.features||[]).forEach(walk);
+    else if(g.type==="Feature") walk(g.geometry);
+    else if(g.type==="GeometryCollection") (g.geometries||[]).forEach(walk);
+    else if(g.coordinates) addCoords(g.type==="Point"?[g.coordinates]:g.coordinates);
+  }
+  walk(data);
+  return pts;
+}
+function parseCsvTrack(text,delim){
+  var rows=parseDelimited(text,delim);
+  if(!rows.length) return [];
+  var header=rows[0].map(function(h){return String(h).trim().toLowerCase();});
+  var iLat=header.findIndex(function(h){return ["lat","latitude","lintang"].indexOf(h)>=0;});
+  var iLng=header.findIndex(function(h){return ["lng","lon","long","longitude","bujur"].indexOf(h)>=0;});
+  var iTime=header.findIndex(function(h){return ["time","timestamp","waktu","tanggal"].indexOf(h)>=0;});
+  var dataRows=(iLat>=0&&iLng>=0)?rows.slice(1):rows;
+  if(iLat<0){ iLat=0; iLng=1; }
+  return dataRows.map(function(r){
+    return validPoint(r[iLat],r[iLng],iTime>=0?r[iTime]:null,null);
+  }).filter(Boolean);
+}
+$("gpsImportTrackBtn").addEventListener("click",function(){ $("trackImportInput").click(); });
+$("trackImportInput").addEventListener("change",async function(){
+  var f=this.files&&this.files[0]; this.value="";
+  if(!f) return;
+  try{
+    var text=await f.text(), e=extOf(f.name), pts=[];
+    if(e==="gpx") pts=parseGpx(text);
+    else if(e==="kml") pts=parseKml(text);
+    else if(e==="geojson"||e==="json") pts=parseGeoJsonTrack(text);
+    else if(e==="csv"||e==="tsv") pts=parseCsvTrack(text,e==="tsv"?"\t":",");
+    else throw new Error("format ."+e+" belum didukung untuk import jejak");
+    if(!pts.length) throw new Error("tidak ada koordinat valid di file ini");
+    var track={id:uid(),name:f.name.replace(/\.[^.]+$/,""),createdAt:Date.now(),
+      startedAt:pts[0].ts||null,endedAt:pts[pts.length-1].ts||null,
+      distance:null,points:pts};
+    track.distance=Math.round(trackDistance(track));
+    gpsTracks.unshift(track);
+    await saveTracks(); renderTrackList(); refreshSavedPoints();
+    toast("Import berhasil: "+pts.length+" titik dari "+f.name+" ditampilkan di peta.");
+    viewTrack(track.id);
+  }catch(err){
+    toast("Import jejak gagal: "+(err&&err.message?err.message:err),true);
+  }
+});
+
+/* ---- simpan titik / salin / google maps ---- */
+$("gpsSaveNoteBtn").addEventListener("click",function(){
+  if(!gpsLastPos){ toast("Posisi belum diketahui. Tekan Mulai GPS Realtime dulu ya, bos.",true); return; }
+  var now=new Date();
+  openEditor(null);
+  $("fTitle").value="Titik GPS "+now.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+
+    " "+now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  $("fCategory").value="Lapangan";
+  $("fLocation").value=fmtCoord(gpsLastPos.lat)+", "+fmtCoord(gpsLastPos.lng);
+  $("fBody").value="Titik GPS realtime dari Peta GPS Diary Kita.\n"+
+    "Latitude: "+fmtCoord(gpsLastPos.lat)+"\n"+
+    "Longitude: "+fmtCoord(gpsLastPos.lng)+"\n"+
+    (gpsLastPos.accuracy!=null?"Akurasi: ± "+fmtDistance(gpsLastPos.accuracy)+"\n":"")+
+    (gpsLastPos.speed!=null?"Kecepatan: "+(gpsLastPos.speed*3.6).toFixed(1).replace(".",",")+" km/jam\n":"")+
+    (gpsLastPos.heading!=null?"Arah: "+Math.round(gpsLastPos.heading)+"° "+compassLabel(gpsLastPos.heading)+"\n":"")+
+    (gpsLastPos.altitude!=null?"Ketinggian: "+gpsLastPos.altitude.toFixed(1).replace(".",",")+" m\n":"")+
+    "Waktu: "+fmtDateTime(gpsLastPos.ts)+"\n"+
+    "Google Maps: https://www.google.com/maps/search/?api=1&query="+gpsLastPos.lat+","+gpsLastPos.lng;
+  editorDirty=true;
+  toast("Titik GPS dimasukkan ke catatan baru — edit judul/isi bila perlu, lalu Simpan Catatan.");
+});
+$("gpsCopyBtn").addEventListener("click",async function(){
+  if(!gpsLastPos){ toast("Posisi belum diketahui. Tekan Mulai GPS Realtime dulu ya, bos.",true); return; }
+  var text=fmtCoord(gpsLastPos.lat)+", "+fmtCoord(gpsLastPos.lng);
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Koordinat disalin: "+text);
+  }catch(err){
+    var ta=document.createElement("textarea");
+    ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("Koordinat disalin: "+text); }
+    catch(e2){ toast("Koordinatmu: "+text,true); }
+    ta.remove();
+  }
+});
+$("gpsGmapsBtn").addEventListener("click",function(ev){
+  if(!gpsLastPos){
+    ev.preventDefault();
+    toast("Posisi belum diketahui. Tekan Mulai GPS Realtime dulu ya, bos.",true);
+  }
+});
+
 
 /* ================= init ================= */
 (async function init(){
