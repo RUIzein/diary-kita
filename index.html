@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Diary Kita — Catatan Pekerjaan &amp; File</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#edf2f3; --card:#ffffff; --card2:#f4f8f8; --text:#16262c; --muted:#5c7078;
+  --border:#d8e3e6; --teal:#0e7c7b; --teal-dark:#0b3d40; --teal-soft:#e0f0ef;
+  --amber:#d98a16; --amber-soft:#fdf0da; --danger:#cf3f3f; --danger-soft:#fdecec;
+  --green:#2e8b57; --green-soft:#e4f3ea; --blue:#2f6fb2; --blue-soft:#e6eff8;
+  --shadow:0 10px 30px rgba(11,61,64,.10); --shadow-lg:0 24px 60px rgba(11,61,64,.22);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d171b; --card:#162329; --card2:#1b2c33; --text:#e9f2f4; --muted:#9db4bb;
+    --border:#2a3d44; --teal:#2bb3b1; --teal-dark:#082f32; --teal-soft:#123a3c;
+    --amber:#f0b04a; --amber-soft:#3d2f14; --danger:#f07373; --danger-soft:#3d1d1d;
+    --green:#5cc98d; --green-soft:#173527; --blue:#7db3e8; --blue-soft:#1b3049;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+input,select,textarea{min-height:44px}
+h1,h2,h3{margin:0;line-height:1.2}
+p{margin:0}
+.hidden{display:none!important}
+svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- buttons & fields ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;
+  transition:transform .12s ease,background .15s ease,border-color .15s ease;text-decoration:none}
+.btn:hover{border-color:var(--teal)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+@media (prefers-color-scheme:dark){.btn.primary{color:#06282a}.btn.primary:hover{background:var(--teal)}}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger-ghost{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;
+  border-radius:11px;border:1px solid var(--border);background:var(--card);color:var(--muted);padding:0}
+.icon-btn:hover{color:var(--teal);border-color:var(--teal)}
+.icon-btn.danger:hover{color:var(--danger);border-color:var(--danger)}
+.icon-btn.active{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+label.field{display:block;font-size:13px;font-weight:700;margin-bottom:14px}
+label.field>span{display:block;margin-bottom:6px;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;border:1.5px solid var(--border);border-radius:12px;background:var(--card);
+  padding:10px 13px;font-size:15px;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+textarea.input{min-height:150px;resize:vertical;line-height:1.6}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.chip.cat{background:var(--teal-soft);color:var(--teal)}
+.chip.st-belum{background:var(--amber-soft);color:var(--amber)}
+.chip.st-sedang{background:var(--blue-soft);color:var(--blue)}
+.chip.st-selesai{background:var(--green-soft);color:var(--green)}
+.chip.loc{background:var(--card2);color:var(--muted)}
+
+/* ---------- auth ---------- */
+#authView{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:
+    radial-gradient(560px 380px at 12% 8%,rgba(43,179,177,.35),transparent 60%),
+    radial-gradient(640px 460px at 88% 92%,rgba(217,138,22,.28),transparent 60%),
+    linear-gradient(150deg,#0b3d40 0%,#0e5a5c 55%,#0a3236 100%)}
+.auth-wrap{width:100%;max-width:920px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:26px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.auth-side{color:#eaf6f5;padding:42px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;
+  background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,0) 55%)}
+.auth-brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;color:#fff}
+.brand-mark svg{width:28px;height:28px}
+.auth-brand b{font-size:23px;letter-spacing:-.02em;display:block}
+.auth-brand small{opacity:.78;font-size:13px}
+.auth-side h1{font-size:34px;letter-spacing:-.02em;line-height:1.15}
+.auth-side .lead{opacity:.85;line-height:1.65;margin-top:12px;font-size:15px}
+.auth-points{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:14px}
+.auth-points li{display:flex;gap:10px;align-items:center;opacity:.94}
+.auth-points .dot{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none}
+.auth-points svg{width:15px;height:15px}
+.auth-card{background:var(--card);padding:42px 38px;display:flex;flex-direction:column;justify-content:center}
+.auth-card h2{font-size:24px;letter-spacing:-.01em}
+.auth-card .sub{color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 24px}
+.pass-wrap{position:relative}
+.pass-wrap .input{padding-right:48px}
+.pass-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:38px;
+  border:none;background:transparent;color:var(--muted);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.auth-error{display:none;background:var(--danger-soft);color:var(--danger);font-size:13.5px;font-weight:600;
+  border-radius:11px;padding:10px 13px;margin-bottom:14px;line-height:1.5}
+.auth-error.show{display:block}
+.auth-submit{width:100%;min-height:50px;font-size:15.5px;border-radius:13px}
+.auth-note{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:16px;text-align:center}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .3s ease 2}
+@media (max-width:820px){
+  #authView{padding:14px;align-items:flex-start}
+  .auth-wrap{grid-template-columns:1fr;max-width:480px}
+  .auth-side{padding:26px 24px 20px;gap:16px}
+  .auth-side h1{font-size:25px}
+  .auth-side .lead,.auth-points{display:none}
+  .auth-card{padding:28px 24px 32px}
+}
+
+/* ---------- app shell ---------- */
+#appView{display:none}
+#appView.on{display:grid;grid-template-columns:264px 1fr;min-height:100dvh}
+aside.sidebar{background:linear-gradient(180deg,var(--teal-dark),#0a3134);color:#eaf6f5;padding:22px 18px;
+  display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100dvh;overflow-y:auto}
+@media (prefers-color-scheme:dark){aside.sidebar{background:linear-gradient(180deg,#0a3438,#062226)}}
+.side-brand{display:flex;align-items:center;gap:11px;padding:2px 4px}
+.side-brand .brand-mark{width:44px;height:44px;border-radius:13px}
+.side-brand .brand-mark svg{width:24px;height:24px}
+.side-brand b{font-size:19px;display:block;letter-spacing:-.01em}
+.side-brand small{opacity:.75;font-size:12px}
+.side-user{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:11px 13px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--amber);color:#fff;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.side-user b{display:block;font-size:14.5px}
+.side-user small{opacity:.78;font-size:12px}
+.side-label{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.65;margin:0 4px 9px}
+.side-nav{display:grid;gap:4px}
+.side-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;
+  color:#eaf6f5;border-radius:11px;padding:9px 11px;font-size:14px;font-weight:600;min-height:42px}
+.side-nav button:hover{background:rgba(255,255,255,.10)}
+.side-nav button.active{background:rgba(255,255,255,.16)}
+.side-nav .count{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;font-size:12px;font-weight:800;padding:1px 9px}
+.side-foot{margin-top:auto;display:grid;gap:9px}
+.side-storage{font-size:12px;line-height:1.6;opacity:.8;background:rgba(255,255,255,.07);border-radius:12px;padding:11px 13px}
+.btn-logout{background:var(--danger);border:1px solid var(--danger);color:#fff;border-radius:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;min-height:46px;width:100%}
+.btn-logout:hover{filter:brightness(1.08)}
+.btn-side{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#eaf6f5;border-radius:12px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;min-height:44px;width:100%}
+main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.topbar h2{font-size:25px;letter-spacing:-.02em}
+.topbar .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.top-actions{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;gap:13px;align-items:center}
+.stat .ic-box{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.stat b{font-size:22px;display:block;line-height:1.1}
+.stat small{color:var(--muted);font-size:12.5px;font-weight:600}
+.toolbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:18px;
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:10px}
+.toolbar .search{position:relative}
+.toolbar .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
+.toolbar .search input{padding-left:39px}
+.toolbar .dates{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .dates label{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.toolbar .dates input{width:auto}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 7px);background:var(--card);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow-lg);padding:6px;min-width:238px;z-index:60;display:none}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;
+  border-radius:9px;padding:9px 11px;font-size:14px;font-weight:600;min-height:42px}
+.menu button:hover{background:var(--card2)}
+.menu button.danger{color:var(--danger)}
+.menu hr{border:none;border-top:1px solid var(--border);margin:5px 4px}
+.menu .menu-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:7px 11px 3px}
+
+/* ---------- notes ---------- */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:15px}
+.note-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+  display:flex;flex-direction:column;gap:10px;transition:border-color .15s ease,box-shadow .15s ease;position:relative}
+.note-card:hover{border-color:var(--teal);box-shadow:var(--shadow)}
+.note-card.pinned{border-color:var(--amber)}
+.note-head{display:flex;align-items:flex-start;gap:8px}
+.note-head h3{font-size:17px;letter-spacing:-.01em;flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.note-head h3:hover{color:var(--teal)}
+.note-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note-date{font-size:12.5px;color:var(--muted);font-weight:600;display:inline-flex;gap:5px;align-items:center}
+.note-date svg{width:14px;height:14px}
+.note-body{font-size:14px;line-height:1.65;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.note-thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.note-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:11px;border:1px solid var(--border);cursor:pointer}
+.file-badge{display:inline-flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--border);
+  border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;max-width:100%}
+.file-badge .ext{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 5px;color:#fff;letter-spacing:.04em}
+.ext.pdf{background:#cf3f3f}.ext.doc{background:#2f6fb2}.ext.xls{background:#2e8b57}.ext.img{background:#7a5fb5}.ext.txt{background:#5c7078}.ext.oth{background:#8a6d3b}
+.file-badge span.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-foot{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:6px;border-top:1px dashed var(--border)}
+.note-foot .updated{font-size:11.5px;color:var(--muted);margin-right:auto}
+.empty{background:var(--card);border:1.5px dashed var(--border);border-radius:20px;padding:56px 26px;text-align:center}
+.empty .art{width:92px;height:92px;margin:0 auto 18px;border-radius:26px;background:var(--teal-soft);color:var(--teal);
+  display:flex;align-items:center;justify-content:center}
+.empty .art svg{width:46px;height:46px}
+.empty h3{font-size:20px;margin-bottom:8px}
+.empty p{color:var(--muted);line-height:1.65;max-width:440px;margin:0 auto 22px;font-size:14.5px}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.result-info{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px}
+
+/* ---------- drawer & modals ---------- */
+.overlay{position:fixed;inset:0;background:rgba(6,26,28,.55);backdrop-filter:blur(3px);z-index:80;display:none}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(620px,100vw);background:var(--card);z-index:90;
+  display:none;flex-direction:column;box-shadow:var(--shadow-lg)}
+.drawer.open{display:flex;animation:drawerIn .28s ease}
+@keyframes drawerIn{from{transform:translateX(60px);opacity:.4}to{transform:translateX(0);opacity:1}}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--border)}
+.drawer-head h3{font-size:19px;flex:1}
+.drawer-body{overflow-y:auto;padding:20px 22px;flex:1}
+.drawer-foot{display:flex;gap:10px;padding:15px 22px calc(15px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border-top:1px solid var(--border);background:var(--card);flex-wrap:wrap}
+.drawer-foot .spacer{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.seg{display:flex;background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--muted);min-height:40px;padding:7px 4px}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.seg button.on[data-status="Belum"]{color:var(--amber)}
+.seg button.on[data-status="Sedang"]{color:var(--blue)}
+.seg button.on[data-status="Selesai"]{color:var(--green)}
+.pin-row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1.5px solid var(--border);
+  border-radius:12px;padding:9px 13px;margin-bottom:14px;font-weight:700;font-size:14px;cursor:pointer;min-height:48px}
+.pin-row input{width:20px;height:20px;min-height:20px;accent-color:var(--amber)}
+.dropzone{border:2px dashed var(--border);border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);
+  transition:border-color .15s ease,background .15s ease;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.dropzone b{color:var(--text);display:block;margin:8px 0 3px;font-size:14.5px}
+.dropzone small{font-size:12.5px;line-height:1.55;display:block}
+.attach-list{display:grid;gap:9px;margin-top:12px}
+.attach-item{display:flex;align-items:center;gap:11px;border:1px solid var(--border);border-radius:13px;padding:9px 11px;background:var(--card)}
+.attach-item img.thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;cursor:pointer}
+.attach-item .file-ic{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#fff;letter-spacing:.05em;flex:none}
+.attach-item .info{flex:1;min-width:0}
+.attach-item .info b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attach-item .info small{color:var(--muted);font-size:12px}
+.modal-wrap{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(6,26,28,.55);backdrop-filter:blur(3px)}
+.modal-wrap.open{display:flex}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);padding:26px}
+.modal.wide{max-width:820px}
+.modal h3{font-size:20px;margin-bottom:8px}
+.modal .sub{color:var(--muted);font-size:14px;line-height:1.65;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.viewer-body{white-space:pre-wrap;line-height:1.75;font-size:15px;overflow-wrap:anywhere;margin:14px 0}
+.viewer-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.viewer-imgs img{width:100%;height:150px;object-fit:cover;border-radius:13px;border:1px solid var(--border);cursor:zoom-in}
+.pdf-frame{width:100%;height:440px;border:1px solid var(--border);border-radius:13px;background:var(--card2);margin:10px 0}
+.section-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+#lightbox{z-index:120;background:rgba(3,14,15,.92)}
+#lightbox img{max-width:96vw;max-height:88dvh;border-radius:14px;object-fit:contain}
+#lightbox .lb-bar{position:absolute;top:16px;right:16px;display:flex;gap:9px}
+#lightbox .lb-name{position:absolute;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  left:50%;transform:translateX(-50%);color:#fff;font-size:13.5px;font-weight:600;background:rgba(0,0,0,.45);
+  padding:7px 14px;border-radius:999px;max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.settings-box h4{margin:0 0 7px;font-size:15px}
+.settings-box p{font-size:13.5px;color:var(--muted);line-height:1.65}
+.settings-box .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+#printArea{display:none}
+.print-doc{font-family:Georgia,"Times New Roman",serif;color:#111}
+.print-doc h1{font-size:24px;text-align:center;margin-bottom:4px}
+.print-doc .p-sub{text-align:center;color:#555;font-size:12.5px;margin-bottom:22px}
+.print-note{border-bottom:1px solid #ccc;padding:16px 0;page-break-inside:avoid}
+.print-note h2{font-size:18px;margin-bottom:5px}
+.print-note .p-meta{font-size:12.5px;color:#555;margin-bottom:9px}
+.print-note .p-body{white-space:pre-wrap;line-height:1.65;font-size:14px}
+.print-note img{max-width:320px;max-height:240px;border-radius:8px;margin:8px 8px 0 0}
+.print-note .p-files{font-size:12.5px;color:#444;margin-top:8px}
+#toasts{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;
+  transform:translateX(-50%);z-index:200;display:grid;gap:9px;width:min(480px,calc(100vw - 28px))}
+.toast{background:var(--teal-dark);color:#eaf6f5;border-radius:13px;padding:13px 17px;font-size:14px;font-weight:600;
+  box-shadow:var(--shadow-lg);line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.toast.error{background:#7c2222}
+.toast svg{flex:none;margin-top:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+@media (max-width:1020px){
+  #appView.on{grid-template-columns:1fr}
+  aside.sidebar{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:12px 16px;gap:12px;z-index:50}
+  .side-user,.side-nav-wrap,.side-storage{display:none}
+  .side-foot{margin:0 0 0 auto;flex-direction:row;display:flex;gap:8px}
+  .btn-side,.btn-logout{width:auto;padding:9px 14px;min-height:42px}
+  .btn-side span{display:none}
+  main.content{padding:18px 16px 54px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .toolbar .search{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .topbar h2{font-size:21px}
+  .top-actions{margin-left:0;width:100%}
+  .top-actions .btn{flex:1}
+  .top-actions .menu-wrap{flex:1}
+  .top-actions .menu-wrap .btn{width:100%}
+  .stats{gap:9px}
+  .stat{padding:12px 13px;gap:10px}
+  .stat b{font-size:18px}
+  .stat .ic-box{width:37px;height:37px;border-radius:11px}
+  .toolbar{grid-template-columns:1fr}
+  .notes-grid{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .drawer-body{padding:17px 16px}
+  .drawer-head,.drawer-foot{padding-left:16px;padding-right:16px}
+  .modal{padding:21px 18px}
+  .pdf-frame{height:340px}
+  .side-brand small{display:none}
+  .btn-logout span{display:none}
+  .btn-logout{padding:9px 12px}
+}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;padding:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN / SETUP ============ -->
+<section id="authView">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div><b>Diary Kita</b><small>Project 5</small></div>
+      </div>
+      <div>
+        <h1>Catatan pekerjaan &amp; file, rapi dalam satu diary.</h1>
+        <p class="lead">Tulis catatan harian kerja, lampirkan foto, PDF, Word, dan Excel, lalu import–export kapan saja untuk backup atau pindah perangkat.</p>
+      </div>
+      <ul class="auth-points">
+        <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Tambah, edit, pin, cari &amp; filter catatan</li>
+        <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Lampiran foto, PDF, Word, Excel &amp; file lain</li>
+        <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Export backup, Word, Excel &amp; PDF</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <h2 id="authTitle">Masuk ke Diary Kita</h2>
+      <p class="sub" id="authDesc">Masukkan password administrator untuk membuka diary.</p>
+      <form id="authForm" autocomplete="off">
+        <label class="field"><span>ID Administrator</span>
+          <input class="input" id="authId" value="admin" readonly aria-readonly="true" aria-label="ID Administrator" />
+        </label>
+        <label class="field"><span id="authPassLabel">Password</span>
+          <span class="pass-wrap" style="display:block">
+            <input class="input" id="authPass" type="password" placeholder="Masukkan password" autocomplete="current-password" />
+            <button type="button" class="pass-toggle" id="togglePass" aria-label="Lihat password">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+        <div class="auth-error" id="authError" role="alert"></div>
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">Masuk</button>
+      </form>
+      <p class="auth-note" id="authNote">Data diary tersimpan di browser perangkat ini. Gunakan Export Backup untuk memindahkan data ke perangkat lain.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div><b>Diary Kita</b><small>Catatan Pekerjaan &amp; File</small></div>
+    </div>
+    <div class="side-user">
+      <div class="avatar" aria-hidden="true">A</div>
+      <div><b>admin</b><small>Administrator</small></div>
+    </div>
+    <div class="side-nav-wrap">
+      <p class="side-label">Status Catatan</p>
+      <nav class="side-nav" id="sideNav">
+        <button type="button" data-status-filter="" class="active"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Semua Catatan<span class="count" id="cntAll">0</span></button>
+        <button type="button" data-status-filter="Belum"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Belum<span class="count" id="cntBelum">0</span></button>
+        <button type="button" data-status-filter="Sedang"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sedang<span class="count" id="cntSedang">0</span></button>
+        <button type="button" data-status-filter="Selesai"><svg class="ic" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>Selesai<span class="count" id="cntSelesai">0</span></button>
+        <button type="button" data-status-filter="__pin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>Di-pin<span class="count" id="cntPin">0</span></button>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div class="side-storage">Data tersimpan di browser perangkat ini. Export backup JSON secara berkala agar aman &amp; bisa dipindah.</div>
+      <button type="button" class="btn-side" id="settingsBtn">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>
+        <span>Pengaturan</span>
+      </button>
+      <button type="button" class="btn-logout" id="logoutBtn">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div>
+        <h2>Catatan Pekerjaan</h2>
+        <p class="sub" id="todayLine"></p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn" id="importBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          Import
+        </button>
+        <div class="menu-wrap">
+          <button type="button" class="btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+            Export
+          </button>
+          <div class="menu" id="exportMenu" role="menu">
+            <p class="menu-label">Export Semua Catatan</p>
+            <button type="button" data-export="backup"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>Backup JSON (termasuk lampiran)</button>
+            <button type="button" data-export="word"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>Word (.doc)</button>
+            <button type="button" data-export="excel"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Excel (.xls)</button>
+            <button type="button" data-export="csv"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>CSV (.csv)</button>
+            <button type="button" data-export="pdf"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>PDF (tampilan cetak)</button>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="addBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Catatan
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="ic-box" style="background:var(--teal-soft);color:var(--teal)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div><b id="statTotal">0</b><small>Total catatan</small></div></div>
+      <div class="stat"><div class="ic-box" style="background:var(--blue-soft);color:var(--blue)"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b id="statSedang">0</b><small>Sedang dikerjakan</small></div></div>
+      <div class="stat"><div class="ic-box" style="background:var(--green-soft);color:var(--green)"><svg class="ic" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg></div><div><b id="statSelesai">0</b><small>Selesai</small></div></div>
+      <div class="stat"><div class="ic-box" style="background:var(--amber-soft);color:var(--amber)"><svg class="ic" viewBox="0 0 24 24"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></div><div><b id="statFiles">0</b><small>File lampiran</small></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="input" id="searchInput" type="search" placeholder="Cari judul, isi, kategori, lokasi, nama file…" />
+      </div>
+      <select class="input" id="categoryFilter" aria-label="Filter kategori"><option value="">Semua kategori</option></select>
+      <select class="input" id="statusFilter" aria-label="Filter status">
+        <option value="">Semua status</option>
+        <option value="Belum">Belum</option>
+        <option value="Sedang">Sedang</option>
+        <option value="Selesai">Selesai</option>
+        <option value="__pin">Di-pin saja</option>
+      </select>
+      <select class="input" id="sortSelect" aria-label="Urutan">
+        <option value="new">Terbaru dulu</option>
+        <option value="old">Terlama dulu</option>
+      </select>
+      <div class="dates">
+        <label>Dari <input class="input" type="date" id="dateFrom" aria-label="Tanggal dari" /></label>
+        <label>Sampai <input class="input" type="date" id="dateTo" aria-label="Tanggal sampai" /></label>
+        <button type="button" class="btn small ghost" id="resetFilters">Reset filter</button>
+      </div>
+    </div>
+
+    <p class="result-info" id="resultInfo"></p>
+    <div class="notes-grid" id="notesGrid"></div>
+    <div class="empty hidden" id="emptyState">
+      <div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></div>
+      <h3 id="emptyTitle">Diary masih kosong</h3>
+      <p id="emptyText">Mulai tulis catatan pekerjaan pertamamu, atau import file foto, PDF, Word, Excel, dan backup Diary Kita yang sudah ada.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="emptyAddBtn">Tambah Catatan</button>
+        <button type="button" class="btn" id="emptyImportBtn">Import File</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<input type="file" id="importInput" class="hidden" multiple />
+<input type="file" id="attachInput" class="hidden" multiple />
+
+<!-- ============ EDITOR DRAWER ============ -->
+<div class="overlay" id="editorOverlay"></div>
+<section class="drawer" id="editorDrawer" aria-label="Editor catatan">
+  <div class="drawer-head">
+    <h3 id="editorTitle">Tambah Catatan</h3>
+    <button type="button" class="icon-btn" id="editorClose" aria-label="Tutup editor">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <label class="field"><span>Judul catatan *</span>
+      <input class="input" id="fTitle" placeholder="Contoh: Perbaikan CCTV belakang workshop" />
+    </label>
+    <div class="grid2">
+      <label class="field"><span>Tanggal</span><input class="input" type="date" id="fDate" /></label>
+      <label class="field"><span>Kategori / pekerjaan</span>
+        <input class="input" id="fCategory" list="categoryList" placeholder="Contoh: Maintenance" />
+        <datalist id="categoryList">
+          <option value="Pekerjaan"></option><option value="Lapangan"></option><option value="Maintenance"></option>
+          <option value="Meeting"></option><option value="Laporan"></option><option value="Instalasi"></option>
+          <option value="Pribadi"></option><option value="Lainnya"></option>
+        </datalist>
+      </label>
+    </div>
+    <label class="field"><span>Lokasi (bila ada)</span>
+      <input class="input" id="fLocation" placeholder="Contoh: MCC Tarakan, ruang server…" />
+    </label>
+    <label class="field"><span>Status</span>
+      <span class="seg" id="statusSeg">
+        <button type="button" data-status="Belum">Belum</button>
+        <button type="button" data-status="Sedang">Sedang</button>
+        <button type="button" data-status="Selesai">Selesai</button>
+      </span>
+    </label>
+    <label class="field"><span>Isi catatan</span>
+      <textarea class="input" id="fBody" placeholder="Tulis detail pekerjaan, hasil, kendala, tindak lanjut…"></textarea>
+    </label>
+    <label class="pin-row"><input type="checkbox" id="fPinned" /> Pin catatan ini di paling atas</label>
+    <p class="section-label">Lampiran File</p>
+    <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Tambah lampiran">
+      <svg class="ic" style="width:30px;height:30px" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <b>Klik atau seret file ke sini</b>
+      <small>Foto/gambar, PDF, Word (.doc/.docx), Excel (.xls/.xlsx), dan file umum lain. Bisa banyak file sekaligus.</small>
+    </div>
+    <div class="attach-list" id="attachList"></div>
+  </div>
+  <div class="drawer-foot">
+    <button type="button" class="btn danger-ghost hidden" id="deleteNoteBtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      Hapus
+    </button>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="editorCancel">Batal</button>
+    <button type="button" class="btn primary" id="saveNoteBtn">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Simpan Catatan
+    </button>
+  </div>
+</section>
+
+<!-- ============ VIEWER ============ -->
+<div class="modal-wrap" id="viewerWrap">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-label="Detail catatan">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <h3 id="vTitle" style="flex:1;overflow-wrap:anywhere"></h3>
+      <button type="button" class="icon-btn" id="viewerClose" aria-label="Tutup detail"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="note-meta" id="vMeta" style="margin-top:8px"></div>
+    <div class="viewer-body" id="vBody"></div>
+    <div id="vAttachments"></div>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button type="button" class="btn primary" id="vEditBtn">Edit Catatan</button>
+      <div class="menu-wrap">
+        <button type="button" class="btn" id="vExportBtn">Export Catatan Ini</button>
+        <div class="menu" id="vExportMenu" style="left:0;right:auto">
+          <button type="button" data-vexport="backup">Backup JSON catatan ini</button>
+          <button type="button" data-vexport="word">Word (.doc)</button>
+          <button type="button" data-vexport="excel">Excel (.xls)</button>
+          <button type="button" data-vexport="csv">CSV (.csv)</button>
+          <button type="button" data-vexport="pdf">PDF (tampilan cetak)</button>
+        </div>
+      </div>
+      <button type="button" class="btn" id="vDuplicateBtn">Duplikat</button>
+      <button type="button" class="btn danger-ghost" id="vDeleteBtn">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="modal-wrap" id="settingsWrap">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Pengaturan">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <h3 style="flex:1">Pengaturan</h3>
+      <button type="button" class="icon-btn" id="settingsClose" aria-label="Tutup pengaturan"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p class="sub">Administrator: <b>admin</b></p>
+    <div class="settings-box">
+      <h4>Ganti Password</h4>
+      <p>Password hanya disimpan sebagai hash di browser ini, tidak pernah ditulis di kode web.</p>
+      <div style="margin-top:14px">
+        <label class="field"><span>Password lama</span><input class="input" type="password" id="oldPass" autocomplete="current-password" /></label>
+        <label class="field"><span>Password baru (minimal 6 karakter)</span><input class="input" type="password" id="newPass" autocomplete="new-password" /></label>
+        <button type="button" class="btn primary" id="changePassBtn">Simpan Password Baru</button>
+      </div>
+    </div>
+    <div class="settings-box">
+      <h4>Penyimpanan &amp; Backup</h4>
+      <p id="storageInfo">Data catatan dan lampiran tersimpan persisten di browser perangkat ini (IndexedDB), karena Diary Kita adalah web statis tanpa server/database bersama. Browser atau perangkat lain tidak otomatis melihat data yang sama. Untuk pindah perangkat atau berjaga-jaga, export <b>Backup JSON</b> lalu import file itu di perangkat tujuan.</p>
+      <div class="row">
+        <button type="button" class="btn" id="settingsExportBtn">Export Backup JSON</button>
+        <button type="button" class="btn" id="settingsImportBtn">Import Backup / File</button>
+      </div>
+    </div>
+    <div class="settings-box">
+      <h4>Zona Berbahaya</h4>
+      <p>Menghapus semua catatan dan lampiran dari browser ini. Password administrator tetap dipertahankan. Pastikan sudah export backup bila masih dibutuhkan.</p>
+      <div class="row"><button type="button" class="btn danger" id="clearAllBtn">Hapus Semua Catatan</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM ============ -->
+<div class="modal-wrap" id="confirmWrap">
+  <div class="modal" role="alertdialog" aria-modal="true" style="max-width:440px">
+    <h3 id="confirmTitle">Yakin?</h3>
+    <p class="sub" id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="confirmCancel">Batal</button>
+      <button type="button" class="btn danger" id="confirmOk">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ IMPORT CHOICE ============ -->
+<div class="modal-wrap" id="importChoiceWrap">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
+    <h3>Import Backup Diary Kita</h3>
+    <p class="sub" id="importChoiceText"></p>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button type="button" class="btn primary" id="importMergeBtn">Gabung dengan data sekarang</button>
+      <button type="button" class="btn danger-ghost" id="importReplaceBtn">Ganti semua data</button>
+      <button type="button" class="btn" id="importCancelBtn">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PRINT PREVIEW ============ -->
+<div class="modal-wrap" id="printWrap">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-label="Tampilan cetak PDF">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <div style="flex:1">
+        <h3>Tampilan Cetak / PDF</h3>
+        <p class="sub" style="margin-bottom:0">Klik tombol cetak, lalu pilih tujuan <b>“Simpan sebagai PDF”</b> di jendela cetak browser.</p>
+      </div>
+      <button type="button" class="icon-btn" id="printClose" aria-label="Tutup tampilan cetak"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="printPreview" style="background:#fff;color:#111;border:1px solid var(--border);border-radius:14px;padding:26px;margin-top:16px;max-height:55dvh;overflow-y:auto"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="printCancelBtn">Tutup</button>
+      <button type="button" class="btn primary" id="printNowBtn">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Cetak / Simpan PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="modal-wrap" id="lightbox">
+  <div class="lb-bar">
+    <button type="button" class="btn small" id="lbDownload">Unduh Foto</button>
+    <button type="button" class="btn small" id="lbClose">Tutup</button>
+  </div>
+  <img id="lbImg" alt="Foto lampiran ukuran besar" />
+  <div class="lb-name" id="lbName"></div>
+</div>
+
+<div id="printArea"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= util ================= */
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtDate(s){
+  if(!s) return "-";
+  var p=String(s).split("-"); if(p.length!==3) return s;
+  var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function fmtDateTime(ts){
+  if(!ts) return "-";
+  return new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+" "+
+         new Date(ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+}
+function fmtSize(n){
+  if(!n && n!==0) return "";
+  if(n<1024) return n+" B";
+  if(n<1024*1024) return (n/1024).toFixed(1).replace(".",",")+" KB";
+  return (n/1024/1024).toFixed(2).replace(".",",")+" MB";
+}
+function extOf(name){ var m=String(name||"").toLowerCase().match(/\.([a-z0-9]+)$/); return m?m[1]:""; }
+function kindOf(att){
+  var e=extOf(att.name), t=att.type||"";
+  if(t.indexOf("image/")===0 || ["jpg","jpeg","png","gif","webp","bmp","svg","heic"].indexOf(e)>=0) return "image";
+  if(t==="application/pdf" || e==="pdf") return "pdf";
+  if(["doc","docx","odt","rtf"].indexOf(e)>=0 || t.indexOf("word")>=0) return "word";
+  if(["xls","xlsx","ods"].indexOf(e)>=0 || t.indexOf("spreadsheet")>=0 || t.indexOf("excel")>=0) return "excel";
+  if(["txt","csv","tsv","md","log"].indexOf(e)>=0 || t.indexOf("text/")===0) return "text";
+  return "other";
+}
+function extBadge(att){
+  var k=kindOf(att), e=(extOf(att.name)||"file").toUpperCase().slice(0,4);
+  var cls = k==="pdf"?"pdf":k==="word"?"doc":k==="excel"?"xls":k==="image"?"img":k==="text"?"txt":"oth";
+  return '<span class="ext '+cls+'">'+esc(e)+'</span>';
+}
+function toast(msg,isError){
+  var t=document.createElement("div"); t.className="toast"+(isError?" error":"");
+  t.innerHTML='<svg class="ic" viewBox="0 0 24 24">'+(isError
+    ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>'
+    : '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/>')+'</svg><span>'+esc(msg)+'</span>';
+  $("toasts").appendChild(t);
+  setTimeout(function(){ t.remove(); }, isError?6000:4200);
+}
+function downloadBlob(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+}
+function blobToBase64(blob){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){ res(String(r.result).split(",")[1]||""); };
+    r.onerror=rej; r.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(b64,type){
+  var bin=atob(b64||""), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:type||"application/octet-stream"});
+}
+function stamp(){ var d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0"); }
+function safeName(s){ return String(s||"catatan").replace(/[\\/:*?"<>|]+/g,"-").trim().slice(0,60)||"catatan"; }
+
+/* ================= storage (IndexedDB, fallback memori) ================= */
+var DB=null, memFallback={meta:{},notes:{}};
+function openDB(){
+  return new Promise(function(resolve){
+    if(!window.indexedDB){ resolve(null); return; }
+    var req=indexedDB.open("diary-kita",1);
+    req.onupgradeneeded=function(){
+      var db=req.result;
+      if(!db.objectStoreNames.contains("meta")) db.createObjectStore("meta",{keyPath:"key"});
+      if(!db.objectStoreNames.contains("notes")) db.createObjectStore("notes",{keyPath:"id"});
+    };
+    req.onsuccess=function(){ resolve(req.result); };
+    req.onerror=function(){ resolve(null); };
+  });
+}
+function idb(store,mode,fn){
+  return new Promise(function(resolve,reject){
+    if(!DB){ try{ resolve(fn(null)); }catch(e){ reject(e); } return; }
+    var tx=DB.transaction(store,mode), os=tx.objectStore(store), out;
+    var req=fn(os);
+    if(req){ req.onsuccess=function(){ out=req.result; }; req.onerror=function(){ reject(req.error); }; }
+    tx.oncomplete=function(){ resolve(out); };
+    tx.onerror=function(){ reject(tx.error); };
+  });
+}
+var store={
+  getMeta:function(key){
+    if(!DB) return Promise.resolve(memFallback.meta[key]||null);
+    return idb("meta","readonly",function(os){ return os.get(key); }).then(function(v){ return v||null; });
+  },
+  putMeta:function(obj){
+    if(!DB){ memFallback.meta[obj.key]=obj; return Promise.resolve(); }
+    return idb("meta","readwrite",function(os){ return os.put(obj); });
+  },
+  allNotes:function(){
+    if(!DB) return Promise.resolve(Object.values(memFallback.notes));
+    return idb("notes","readonly",function(os){ return os.getAll(); }).then(function(v){ return v||[]; });
+  },
+  putNote:function(note){
+    if(!DB){ memFallback.notes[note.id]=note; return Promise.resolve(); }
+    return idb("notes","readwrite",function(os){ return os.put(note); });
+  },
+  deleteNote:function(id){
+    if(!DB){ delete memFallback.notes[id]; return Promise.resolve(); }
+    return idb("notes","readwrite",function(os){ return os.delete(id); });
+  },
+  clearNotes:function(){
+    if(!DB){ memFallback.notes={}; return Promise.resolve(); }
+    return idb("notes","readwrite",function(os){ return os.clear(); });
+  }
+};
+
+/* ================= auth ================= */
+var authMode="login"; /* setup | login */
+async function hashPassword(password,salt){
+  var data=new TextEncoder().encode(salt+"::"+password);
+  if(window.crypto && crypto.subtle){
+    var buf=await crypto.subtle.digest("SHA-256",data);
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+  }
+  var h=0; for(var i=0;i<data.length;i++){ h=((h<<5)-h+data[i])|0; }
+  return "fallback-"+h;
+}
+function makeSalt(){
+  var a=new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(var i=0;i<16;i++) a[i]=Math.floor(Math.random()*256);
+  return Array.from(a).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+}
+async function refreshAuthMode(){
+  var auth=await store.getMeta("auth");
+  authMode = auth ? "login" : "setup";
+  if(authMode==="setup"){
+    $("authTitle").textContent="Buat Password Administrator";
+    $("authDesc").textContent="Ini pertama kali Diary Kita dibuka di browser ini. Buat password administrator pilihanmu sendiri — password ini yang dipakai untuk login berikutnya di perangkat ini.";
+    $("authPassLabel").textContent="Buat password baru (minimal 6 karakter)";
+    $("authPass").placeholder="Buat password administrator";
+    $("authPass").setAttribute("autocomplete","new-password");
+    $("authSubmit").textContent="Simpan Password & Masuk";
+    $("authNote").textContent="Password tidak ditanam di kode web dan hanya disimpan sebagai hash di browser ini. Catat passwordmu baik-baik — tanpa password, diary di browser ini tidak bisa dibuka.";
+  }else{
+    $("authTitle").textContent="Masuk ke Diary Kita";
+    $("authDesc").textContent="ID administrator sudah terisi. Masukkan password yang kamu buat di browser ini.";
+    $("authPassLabel").textContent="Password";
+    $("authPass").placeholder="Masukkan password";
+    $("authPass").setAttribute("autocomplete","current-password");
+    $("authSubmit").textContent="Masuk";
+    $("authNote").textContent="Data diary tersimpan di browser perangkat ini. Gunakan Export Backup untuk memindahkan data ke perangkat lain.";
+  }
+  $("authError").className="auth-error"; $("authError").textContent="";
+}
+function authFail(msg){
+  var e=$("authError"); e.textContent=msg; e.className="auth-error show";
+  var card=document.querySelector(".auth-card");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+}
+$("togglePass").addEventListener("click",function(){
+  var p=$("authPass"); p.type = p.type==="password" ? "text" : "password"; p.focus();
+});
+$("authForm").addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  var pass=$("authPass").value;
+  var btn=$("authSubmit"); btn.disabled=true;
+  try{
+    if(authMode==="setup"){
+      if(pass.length<6){ authFail("Password minimal 6 karakter. Buat yang mudah kamu ingat, tapi tidak mudah ditebak orang lain."); return; }
+      var salt=makeSalt();
+      await store.putMeta({key:"auth",id:"admin",salt:salt,hash:await hashPassword(pass,salt),createdAt:Date.now()});
+      toast("Password administrator tersimpan di browser ini. Selamat datang di Diary Kita!");
+      await enterApp();
+    }else{
+      var auth=await store.getMeta("auth");
+      if(!auth){ await refreshAuthMode(); authFail("Password belum dibuat di browser ini. Buat password administrator dulu ya."); return; }
+      var h=await hashPassword(pass,auth.salt);
+      if(h!==auth.hash){ authFail("Password salah. Periksa lagi, lalu coba masuk kembali."); $("authPass").select(); return; }
+      await enterApp();
+    }
+  }catch(err){
+    authFail("Terjadi kendala: "+(err && err.message ? err.message : err));
+  }finally{ btn.disabled=false; }
+});
+$("logoutBtn").addEventListener("click",async function(){
+  notes=[]; viewingId=null;
+  $("appView").classList.remove("on");
+  $("authView").style.display="flex";
+  $("authPass").value="";
+  await refreshAuthMode();
+  toast("Sudah logout. Sampai jumpa, bos.");
+  setTimeout(function(){ $("authPass").focus(); },60);
+});
+
+/* ================= state & render ================= */
+var notes=[], viewingId=null, editingId=null, editorAttachments=[], editorStatus="Belum", editorDirty=false;
+var objectUrls=[];
+function trackUrl(u){ objectUrls.push(u); return u; }
+function revokeUrls(){ objectUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} }); objectUrls=[]; }
+
+async function enterApp(){
+  notes=await store.allNotes();
+  $("authView").style.display="none";
+  $("appView").classList.add("on");
+  $("todayLine").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  renderAll();
+}
+function statusChip(s){ return '<span class="chip st-'+esc(String(s||"Belum").toLowerCase())+'">'+esc(s||"Belum")+'</span>'; }
+function filteredNotes(){
+  var q=$("searchInput").value.trim().toLowerCase();
+  var cat=$("categoryFilter").value, st=$("statusFilter").value;
+  var from=$("dateFrom").value, to=$("dateTo").value, sort=$("sortSelect").value;
+  var list=notes.filter(function(n){
+    if(cat && (n.category||"")!==cat) return false;
+    if(st==="__pin" && !n.pinned) return false;
+    if(st && st!=="__pin" && n.status!==st) return false;
+    if(from && (n.date||"")<from) return false;
+    if(to && (n.date||"")>to) return false;
+    if(q){
+      var hay=[n.title,n.body,n.category,n.location,n.status]
+        .concat((n.attachments||[]).map(function(a){return a.name;})).join(" ").toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if(!!b.pinned!==!!a.pinned) return b.pinned?1:-1;
+    var ka=(a.date||"")+"|"+(a.updatedAt||0), kb=(b.date||"")+"|"+(b.updatedAt||0);
+    return sort==="old" ? (ka<kb?-1:1) : (ka>kb?-1:1);
+  });
+  return list;
+}
+function renderAll(){
+  /* stats + sidebar counts */
+  var files=notes.reduce(function(s,n){return s+(n.attachments||[]).length;},0);
+  $("statTotal").textContent=notes.length;
+  $("statSedang").textContent=notes.filter(function(n){return n.status==="Sedang";}).length;
+  $("statSelesai").textContent=notes.filter(function(n){return n.status==="Selesai";}).length;
+  $("statFiles").textContent=files;
+  $("cntAll").textContent=notes.length;
+  $("cntBelum").textContent=notes.filter(function(n){return n.status==="Belum";}).length;
+  $("cntSedang").textContent=notes.filter(function(n){return n.status==="Sedang";}).length;
+  $("cntSelesai").textContent=notes.filter(function(n){return n.status==="Selesai";}).length;
+  $("cntPin").textContent=notes.filter(function(n){return n.pinned;}).length;
+  var st=$("statusFilter").value;
+  document.querySelectorAll("#sideNav button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-status-filter")===st);
+  });
+  /* category options */
+  var cur=$("categoryFilter").value;
+  var cats=Array.from(new Set(notes.map(function(n){return n.category;}).filter(Boolean))).sort();
+  $("categoryFilter").innerHTML='<option value="">Semua kategori</option>'+
+    cats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join("");
+  $("categoryFilter").value=cats.indexOf(cur)>=0?cur:"";
+  /* grid (object URL lampiran tidak dicabut agar preview viewer/editor tetap hidup) */
+  var list=filteredNotes();
+  var grid=$("notesGrid");
+  grid.innerHTML=list.map(noteCardHtml).join("");
+  var hasFilter=$("searchInput").value||$("categoryFilter").value||st||$("dateFrom").value||$("dateTo").value;
+  $("resultInfo").textContent = notes.length===0 ? "" :
+    "Menampilkan "+list.length+" dari "+notes.length+" catatan"+(hasFilter?" (filter aktif)":"");
+  $("emptyState").classList.toggle("hidden", list.length>0);
+  if(list.length===0 && notes.length>0){
+    $("emptyTitle").textContent="Tidak ada catatan yang cocok";
+    $("emptyText").textContent="Coba ubah kata pencarian atau reset filter untuk melihat semua catatan.";
+  }else{
+    $("emptyTitle").textContent="Diary masih kosong";
+    $("emptyText").textContent="Mulai tulis catatan pekerjaan pertamamu, atau import file foto, PDF, Word, Excel, dan backup Diary Kita yang sudah ada.";
+  }
+  grid.querySelectorAll("[data-act]").forEach(function(el){
+    el.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      handleCardAction(el.getAttribute("data-act"), el.getAttribute("data-id"), el);
+    });
+  });
+  grid.querySelectorAll("img[data-att]").forEach(function(img){
+    img.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      openLightbox(img.getAttribute("data-note"), img.getAttribute("data-att"));
+    });
+  });
+}
+function noteCardHtml(n){
+  var atts=n.attachments||[];
+  var imgs=atts.filter(function(a){return kindOf(a)==="image";}).slice(0,4);
+  var others=atts.filter(function(a){return kindOf(a)!=="image";}).slice(0,3);
+  var thumbs="";
+  if(imgs.length||others.length){
+    thumbs='<div class="note-thumbs">'+
+      imgs.map(function(a){
+        return '<img src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'" data-note="'+n.id+'" data-att="'+a.id+'" loading="lazy" />';
+      }).join("")+
+      others.map(function(a){
+        return '<span class="file-badge">'+extBadge(a)+'<span class="name">'+esc(a.name)+'</span></span>';
+      }).join("")+
+      (atts.length>imgs.length+others.length?'<span class="file-badge">+'+(atts.length-imgs.length-others.length)+' file lagi</span>':"")+
+    '</div>';
+  }
+  return '<article class="note-card'+(n.pinned?" pinned":"")+'">'+
+    '<div class="note-head"><h3 data-act="view" data-id="'+n.id+'">'+esc(n.title||"Tanpa judul")+'</h3>'+
+      '<button type="button" class="icon-btn'+(n.pinned?" active":"")+'" data-act="pin" data-id="'+n.id+'" aria-label="'+(n.pinned?"Lepas pin":"Pin catatan")+'" title="'+(n.pinned?"Lepas pin":"Pin di atas")+'">'+
+        '<svg class="ic" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></button>'+
+    '</div>'+
+    '<div class="note-meta">'+
+      '<span class="note-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'+esc(fmtDate(n.date))+'</span>'+
+      (n.category?'<span class="chip cat">'+esc(n.category)+'</span>':"")+
+      statusChip(n.status)+
+      (n.location?'<span class="chip loc">'+esc(n.location)+'</span>':"")+
+    '</div>'+
+    (n.body?'<div class="note-body" data-act="view" data-id="'+n.id+'">'+esc(n.body)+'</div>':"")+
+    thumbs+
+    '<div class="note-foot"><span class="updated">Diubah '+esc(fmtDateTime(n.updatedAt))+(atts.length?" · "+atts.length+" lampiran":"")+'</span>'+
+      '<button type="button" class="btn small" data-act="view" data-id="'+n.id+'">Lihat</button>'+
+      '<button type="button" class="btn small" data-act="edit" data-id="'+n.id+'">Edit</button>'+
+      '<button type="button" class="icon-btn" data-act="duplicate" data-id="'+n.id+'" aria-label="Duplikat catatan" title="Duplikat"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
+      '<button type="button" class="icon-btn danger" data-act="delete" data-id="'+n.id+'" aria-label="Hapus catatan" title="Hapus"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>'+
+    '</div></article>';
+}
+function findNote(id){ return notes.find(function(n){return n.id===id;}); }
+async function handleCardAction(act,id){
+  var n=findNote(id); if(!n) return;
+  if(act==="view") openViewer(id);
+  else if(act==="edit") openEditor(id);
+  else if(act==="pin"){
+    n.pinned=!n.pinned; n.updatedAt=Date.now();
+    await store.putNote(n); renderAll();
+    toast(n.pinned?"Catatan di-pin di paling atas.":"Pin catatan dilepas.");
+  }
+  else if(act==="duplicate") duplicateNote(id);
+  else if(act==="delete") deleteNoteFlow(id);
+}
+async function duplicateNote(id){
+  var n=findNote(id); if(!n) return;
+  var copy=JSON.parse(JSON.stringify({title:n.title,date:n.date,category:n.category,location:n.location,status:n.status,body:n.body,pinned:n.pinned}));
+  copy.id=uid(); copy.title=(n.title||"Tanpa judul")+" (salinan)";
+  copy.createdAt=Date.now(); copy.updatedAt=Date.now();
+  copy.attachments=(n.attachments||[]).map(function(a){
+    return {id:uid(),name:a.name,type:a.type,size:a.size,blob:a.blob};
+  });
+  await store.putNote(copy); notes.push(copy); renderAll();
+  toast("Catatan diduplikat beserta lampirannya.");
+}
+var confirmResolve=null;
+function showConfirm(title,text,okLabel){
+  $("confirmTitle").textContent=title;
+  $("confirmText").textContent=text;
+  $("confirmOk").textContent=okLabel||"Ya, lanjutkan";
+  $("confirmWrap").classList.add("open");
+  return new Promise(function(res){ confirmResolve=res; });
+}
+function closeConfirm(v){
+  $("confirmWrap").classList.remove("open");
+  if(confirmResolve){ confirmResolve(v); confirmResolve=null; }
+}
+$("confirmOk").addEventListener("click",function(){ closeConfirm(true); });
+$("confirmCancel").addEventListener("click",function(){ closeConfirm(false); });
+async function deleteNoteFlow(id){
+  var n=findNote(id); if(!n) return;
+  var ok=await showConfirm("Hapus catatan ini?",
+    "“"+(n.title||"Tanpa judul")+"” beserta "+(n.attachments||[]).length+" lampirannya akan dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.",
+    "Ya, hapus");
+  if(!ok) return;
+  await store.deleteNote(id);
+  notes=notes.filter(function(x){return x.id!==id;});
+  if(viewingId===id){ $("viewerWrap").classList.remove("open"); viewingId=null; }
+  renderAll(); toast("Catatan dihapus.");
+}
+
+/* filters */
+["searchInput","categoryFilter","statusFilter","sortSelect","dateFrom","dateTo"].forEach(function(id){
+  $(id).addEventListener("input",renderAll);
+  $(id).addEventListener("change",renderAll);
+});
+$("resetFilters").addEventListener("click",function(){
+  $("searchInput").value=""; $("categoryFilter").value=""; $("statusFilter").value="";
+  $("dateFrom").value=""; $("dateTo").value=""; $("sortSelect").value="new";
+  renderAll();
+});
+document.querySelectorAll("#sideNav button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("statusFilter").value=b.getAttribute("data-status-filter");
+    renderAll();
+  });
+});
+
+/* menus */
+function toggleMenu(id,btn){
+  var m=$(id), open=m.classList.contains("open");
+  document.querySelectorAll(".menu.open").forEach(function(x){x.classList.remove("open");});
+  if(!open){ m.classList.add("open"); if(btn) btn.setAttribute("aria-expanded","true"); }
+  else if(btn) btn.setAttribute("aria-expanded","false");
+}
+$("exportBtn").addEventListener("click",function(ev){ ev.stopPropagation(); toggleMenu("exportMenu",$("exportBtn")); });
+$("vExportBtn").addEventListener("click",function(ev){ ev.stopPropagation(); toggleMenu("vExportMenu",$("vExportBtn")); });
+document.addEventListener("click",function(){
+  document.querySelectorAll(".menu.open").forEach(function(x){x.classList.remove("open");});
+});
+
+/* ================= editor ================= */
+function setEditorStatus(s){
+  editorStatus=s;
+  document.querySelectorAll("#statusSeg button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-status")===s);
+  });
+}
+document.querySelectorAll("#statusSeg button").forEach(function(b){
+  b.addEventListener("click",function(){ setEditorStatus(b.getAttribute("data-status")); editorDirty=true; });
+});
+["fTitle","fDate","fCategory","fLocation","fBody","fPinned"].forEach(function(id){
+  $(id).addEventListener("input",function(){ editorDirty=true; });
+});
+function openEditor(id){
+  editingId=id||null; editorDirty=false;
+  var n=id?findNote(id):null;
+  $("editorTitle").textContent=n?"Edit Catatan":"Tambah Catatan";
+  $("fTitle").value=n?n.title||"":"";
+  $("fDate").value=n?n.date||todayStr():todayStr();
+  $("fCategory").value=n?n.category||"":"";
+  $("fLocation").value=n?n.location||"":"";
+  $("fBody").value=n?n.body||"":"";
+  $("fPinned").checked=!!(n&&n.pinned);
+  setEditorStatus(n?n.status||"Belum":"Belum");
+  editorAttachments=n?(n.attachments||[]).map(function(a){
+    return {id:a.id,name:a.name,type:a.type,size:a.size,blob:a.blob};
+  }):[];
+  $("deleteNoteBtn").classList.toggle("hidden",!n);
+  renderAttachList();
+  $("editorOverlay").classList.add("open");
+  $("editorDrawer").classList.add("open");
+  setTimeout(function(){ $("fTitle").focus(); },300);
+}
+async function closeEditor(force){
+  if(!force && editorDirty){
+    var ok=await showConfirm("Buang perubahan?","Catatan ini punya perubahan yang belum disimpan. Tutup editor dan buang perubahan?","Ya, buang");
+    if(!ok) return;
+  }
+  $("editorOverlay").classList.remove("open");
+  $("editorDrawer").classList.remove("open");
+  editingId=null; editorAttachments=[]; editorDirty=false;
+}
+$("addBtn").addEventListener("click",function(){ openEditor(null); });
+$("emptyAddBtn").addEventListener("click",function(){ openEditor(null); });
+$("editorClose").addEventListener("click",function(){ closeEditor(false); });
+$("editorCancel").addEventListener("click",function(){ closeEditor(false); });
+$("editorOverlay").addEventListener("click",function(){ closeEditor(false); });
+$("deleteNoteBtn").addEventListener("click",async function(){
+  if(!editingId) return;
+  var id=editingId;
+  await closeEditor(true);
+  deleteNoteFlow(id);
+});
+$("saveNoteBtn").addEventListener("click",async function(){
+  var title=$("fTitle").value.trim();
+  if(!title){ toast("Judul catatan wajib diisi.",true); $("fTitle").focus(); return; }
+  var now=Date.now(), note;
+  if(editingId){
+    note=findNote(editingId);
+    if(!note){ toast("Catatan tidak ditemukan.",true); return; }
+  }else{
+    note={id:uid(),createdAt:now};
+    notes.push(note);
+  }
+  note.title=title;
+  note.date=$("fDate").value||todayStr();
+  note.category=$("fCategory").value.trim();
+  note.location=$("fLocation").value.trim();
+  note.status=editorStatus;
+  note.body=$("fBody").value;
+  note.pinned=$("fPinned").checked;
+  note.attachments=editorAttachments.slice();
+  note.updatedAt=now;
+  try{
+    await store.putNote(note);
+  }catch(err){
+    toast("Gagal menyimpan (penyimpanan browser mungkin penuh): "+(err&&err.message?err.message:err),true);
+    return;
+  }
+  editorDirty=false;
+  var wasEditing=!!editingId;
+  await closeEditor(true);
+  renderAll();
+  toast(wasEditing?"Catatan diperbarui.":"Catatan baru tersimpan di Diary Kita.");
+});
+
+/* attachments in editor */
+function renderAttachList(){
+  var box=$("attachList");
+  if(!editorAttachments.length){ box.innerHTML=""; return; }
+  box.innerHTML=editorAttachments.map(function(a){
+    var k=kindOf(a);
+    var visual = k==="image"
+      ? '<img class="thumb" src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'" data-thumb="'+a.id+'" />'
+      : '<div class="file-ic" style="background:'+(k==="pdf"?"#cf3f3f":k==="word"?"#2f6fb2":k==="excel"?"#2e8b57":"#8a6d3b")+'">'+esc((extOf(a.name)||"file").toUpperCase().slice(0,4))+'</div>';
+    return '<div class="attach-item">'+visual+
+      '<div class="info"><b>'+esc(a.name)+'</b><small>'+esc(fmtSize(a.size))+' · '+esc(k==="image"?"Foto/gambar":k==="pdf"?"PDF":k==="word"?"Word":k==="excel"?"Excel":"File")+'</small></div>'+
+      '<button type="button" class="icon-btn" data-dl="'+a.id+'" aria-label="Unduh lampiran" title="Unduh"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>'+
+      '<button type="button" class="icon-btn danger" data-rm="'+a.id+'" aria-label="Hapus lampiran" title="Hapus lampiran"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'+
+    '</div>';
+  }).join("");
+  box.querySelectorAll("[data-rm]").forEach(function(b){
+    b.addEventListener("click",function(){
+      editorAttachments=editorAttachments.filter(function(a){return a.id!==b.getAttribute("data-rm");});
+      editorDirty=true; renderAttachList();
+    });
+  });
+  box.querySelectorAll("[data-dl]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var a=editorAttachments.find(function(x){return x.id===b.getAttribute("data-dl");});
+      if(a) downloadBlob(a.blob,a.name);
+    });
+  });
+  box.querySelectorAll("[data-thumb]").forEach(function(img){
+    img.addEventListener("click",function(){
+      var a=editorAttachments.find(function(x){return x.id===img.getAttribute("data-thumb");});
+      if(a) showLightbox(a);
+    });
+  });
+}
+function addFilesToEditor(fileList){
+  var files=Array.from(fileList||[]);
+  if(!files.length) return;
+  var tooBig=files.filter(function(f){return f.size>50*1024*1024;});
+  files=files.filter(function(f){return f.size<=50*1024*1024;});
+  files.forEach(function(f){
+    editorAttachments.push({id:uid(),name:f.name,type:f.type||"application/octet-stream",size:f.size,blob:f});
+  });
+  editorDirty=true; renderAttachList();
+  if(files.length) toast(files.length+" file ditambahkan sebagai lampiran. Jangan lupa Simpan Catatan.");
+  if(tooBig.length) toast(tooBig.length+" file dilewati karena lebih dari 50 MB.",true);
+}
+$("dropZone").addEventListener("click",function(){ $("attachInput").click(); });
+$("dropZone").addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); $("attachInput").click(); } });
+$("attachInput").addEventListener("change",function(){ addFilesToEditor(this.files); this.value=""; });
+["dragenter","dragover"].forEach(function(e){
+  $("dropZone").addEventListener(e,function(ev){ ev.preventDefault(); $("dropZone").classList.add("drag"); });
+});
+["dragleave","drop"].forEach(function(e){
+  $("dropZone").addEventListener(e,function(ev){ ev.preventDefault(); $("dropZone").classList.remove("drag"); });
+});
+$("dropZone").addEventListener("drop",function(ev){ addFilesToEditor(ev.dataTransfer.files); });
+
+/* ================= viewer ================= */
+function openViewer(id){
+  var n=findNote(id); if(!n) return;
+  viewingId=id;
+  $("vTitle").textContent=n.title||"Tanpa judul";
+  $("vMeta").innerHTML=
+    '<span class="note-date">'+esc(fmtDate(n.date))+'</span>'+
+    (n.category?'<span class="chip cat">'+esc(n.category)+'</span>':"")+
+    statusChip(n.status)+
+    (n.location?'<span class="chip loc">'+esc(n.location)+'</span>':"")+
+    (n.pinned?'<span class="chip" style="background:var(--amber-soft);color:var(--amber)">Di-pin</span>':"");
+  $("vBody").textContent=n.body||"";
+  $("vBody").style.display=n.body?"block":"none";
+  var atts=n.attachments||[];
+  var html="";
+  var imgs=atts.filter(function(a){return kindOf(a)==="image";});
+  var pdfs=atts.filter(function(a){return kindOf(a)==="pdf";});
+  var rest=atts.filter(function(a){return kindOf(a)!=="image"&&kindOf(a)!=="pdf";});
+  if(atts.length) html+='<p class="section-label">Lampiran ('+atts.length+')</p>';
+  if(imgs.length){
+    html+='<div class="viewer-imgs">'+imgs.map(function(a){
+      return '<img src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'" data-vimg="'+a.id+'" loading="lazy" />';
+    }).join("")+'</div>';
+  }
+  pdfs.forEach(function(a){
+    html+='<div class="attach-item" style="margin-bottom:8px"><div class="file-ic" style="background:#cf3f3f">PDF</div>'+
+      '<div class="info"><b>'+esc(a.name)+'</b><small>'+esc(fmtSize(a.size))+' · PDF</small></div>'+
+      '<button type="button" class="btn small" data-vdl="'+a.id+'">Unduh</button></div>'+
+      '<iframe class="pdf-frame" title="Preview '+esc(a.name)+'" src="'+trackUrl(URL.createObjectURL(a.blob))+'"></iframe>';
+  });
+  if(rest.length){
+    html+='<div class="attach-list">'+rest.map(function(a){
+      var k=kindOf(a);
+      return '<div class="attach-item"><div class="file-ic" style="background:'+(k==="word"?"#2f6fb2":k==="excel"?"#2e8b57":k==="text"?"#5c7078":"#8a6d3b")+'">'+esc((extOf(a.name)||"file").toUpperCase().slice(0,4))+'</div>'+
+        '<div class="info"><b>'+esc(a.name)+'</b><small>'+esc(fmtSize(a.size))+' · '+esc(k==="word"?"Word":k==="excel"?"Excel":k==="text"?"Teks":"File")+'</small></div>'+
+        ((k==="word"||k==="excel"||k==="text")?'<button type="button" class="btn small" data-vtext="'+a.id+'">Lihat Isi</button>':"")+
+        '<button type="button" class="btn small" data-vdl="'+a.id+'">Unduh</button></div>'+
+        '<div class="hidden" id="vtext-'+a.id+'" style="white-space:pre-wrap;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.65;max-height:320px;overflow-y:auto"></div>';
+    }).join("")+'</div>';
+  }
+  if(imgs.length){
+    html+='<div class="attach-list">'+imgs.map(function(a){
+      return '<div class="attach-item"><img class="thumb" src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'" data-vimg="'+a.id+'" />'+
+        '<div class="info"><b>'+esc(a.name)+'</b><small>'+esc(fmtSize(a.size))+' · Foto/gambar</small></div>'+
+        '<button type="button" class="btn small" data-vdl="'+a.id+'">Unduh Asli</button></div>';
+    }).join("")+'</div>';
+  }
+  $("vAttachments").innerHTML=html;
+  $("vAttachments").querySelectorAll("[data-vimg]").forEach(function(img){
+    img.addEventListener("click",function(){
+      var a=atts.find(function(x){return x.id===img.getAttribute("data-vimg");});
+      if(a) showLightbox(a);
+    });
+  });
+  $("vAttachments").querySelectorAll("[data-vdl]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var a=atts.find(function(x){return x.id===b.getAttribute("data-vdl");});
+      if(a) downloadBlob(a.blob,a.name);
+    });
+  });
+  $("vAttachments").querySelectorAll("[data-vtext]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var a=atts.find(function(x){return x.id===b.getAttribute("data-vtext");});
+      var box=$("vtext-"+a.id);
+      if(!box.classList.contains("hidden")){ box.classList.add("hidden"); return; }
+      box.classList.remove("hidden"); box.textContent="Membaca isi file…";
+      try{
+        var text=await extractText(a.blob,a.name);
+        box.textContent=text||"(Tidak ada teks yang bisa dibaca dari file ini. Gunakan tombol Unduh untuk membuka file aslinya.)";
+      }catch(err){
+        box.textContent="Isi file tidak bisa dibaca langsung di browser ini ("+(err&&err.message?err.message:err)+"). File tetap aman sebagai lampiran — gunakan tombol Unduh untuk membukanya di aplikasi Word/Excel.";
+      }
+    });
+  });
+  $("viewerWrap").classList.add("open");
+}
+$("viewerClose").addEventListener("click",function(){ $("viewerWrap").classList.remove("open"); viewingId=null; });
+$("viewerWrap").addEventListener("click",function(ev){ if(ev.target===this){ this.classList.remove("open"); viewingId=null; } });
+$("vEditBtn").addEventListener("click",function(){
+  var id=viewingId; $("viewerWrap").classList.remove("open"); if(id) openEditor(id);
+});
+$("vDuplicateBtn").addEventListener("click",function(){ if(viewingId) duplicateNote(viewingId); });
+$("vDeleteBtn").addEventListener("click",function(){ if(viewingId) deleteNoteFlow(viewingId); });
+
+/* lightbox */
+var lbAtt=null;
+function showLightbox(att){
+  lbAtt=att;
+  $("lbImg").src=trackUrl(URL.createObjectURL(att.blob));
+  $("lbName").textContent=att.name+" · "+fmtSize(att.size);
+  $("lightbox").classList.add("open");
+}
+function openLightbox(noteId,attId){
+  var n=findNote(noteId); if(!n) return;
+  var a=(n.attachments||[]).find(function(x){return x.id===attId;});
+  if(a) showLightbox(a);
+}
+$("lbClose").addEventListener("click",function(){ $("lightbox").classList.remove("open"); });
+$("lightbox").addEventListener("click",function(ev){ if(ev.target===this) this.classList.remove("open"); });
+$("lbDownload").addEventListener("click",function(){ if(lbAtt) downloadBlob(lbAtt.blob,lbAtt.name); });
+document.addEventListener("keydown",function(ev){
+  if(ev.key!=="Escape") return;
+  $("lightbox").classList.remove("open");
+  $("printWrap").classList.remove("open");
+  $("settingsWrap").classList.remove("open");
+  if(confirmResolve) closeConfirm(false);
+});
+
+/* ================= settings ================= */
+$("settingsBtn").addEventListener("click",function(){
+  var files=notes.reduce(function(s,n){return s+(n.attachments||[]).length;},0);
+  var bytes=notes.reduce(function(s,n){return s+(n.attachments||[]).reduce(function(x,a){return x+(a.size||0);},0);},0);
+  $("storageInfo").innerHTML="Saat ini ada <b>"+notes.length+" catatan</b> dan <b>"+files+" lampiran</b> ("+esc(fmtSize(bytes))+") tersimpan persisten di browser perangkat ini (IndexedDB), karena Diary Kita adalah web statis tanpa server/database bersama. Browser atau perangkat lain tidak otomatis melihat data yang sama. Untuk pindah perangkat atau berjaga-jaga, export <b>Backup JSON</b> lalu import file itu di perangkat tujuan.";
+  $("oldPass").value=""; $("newPass").value="";
+  $("settingsWrap").classList.add("open");
+});
+$("settingsClose").addEventListener("click",function(){ $("settingsWrap").classList.remove("open"); });
+$("settingsWrap").addEventListener("click",function(ev){ if(ev.target===this) this.classList.remove("open"); });
+$("changePassBtn").addEventListener("click",async function(){
+  var oldP=$("oldPass").value, newP=$("newPass").value;
+  var auth=await store.getMeta("auth");
+  if(!auth){ toast("Password belum dibuat di browser ini.",true); return; }
+  if(await hashPassword(oldP,auth.salt)!==auth.hash){ toast("Password lama salah.",true); return; }
+  if(newP.length<6){ toast("Password baru minimal 6 karakter.",true); return; }
+  var salt=makeSalt();
+  await store.putMeta({key:"auth",id:"admin",salt:salt,hash:await hashPassword(newP,salt),createdAt:auth.createdAt,updatedAt:Date.now()});
+  $("oldPass").value=""; $("newPass").value="";
+  toast("Password administrator berhasil diganti.");
+});
+$("clearAllBtn").addEventListener("click",async function(){
+  var ok=await showConfirm("Hapus semua catatan?",
+    "Semua "+notes.length+" catatan beserta lampirannya akan dihapus dari browser ini. Password administrator tetap ada. Tindakan ini tidak bisa dibatalkan.",
+    "Ya, hapus semua");
+  if(!ok) return;
+  await store.clearNotes(); notes=[];
+  $("settingsWrap").classList.remove("open");
+  renderAll(); toast("Semua catatan sudah dihapus dari browser ini.");
+});
+$("settingsExportBtn").addEventListener("click",function(){ exportNotes(notes,"backup"); });
+$("settingsImportBtn").addEventListener("click",function(){ $("settingsWrap").classList.remove("open"); $("importInput").click(); });
+
+/* ================= export ================= */
+async function notesToBackup(list){
+  var out=[];
+  for(var i=0;i<list.length;i++){
+    var n=list[i], atts=[];
+    for(var j=0;j<(n.attachments||[]).length;j++){
+      var a=n.attachments[j];
+      atts.push({id:a.id,name:a.name,type:a.type,size:a.size,data:await blobToBase64(a.blob)});
+    }
+    out.push({id:n.id,title:n.title,date:n.date,category:n.category,location:n.location,status:n.status,
+      body:n.body,pinned:!!n.pinned,createdAt:n.createdAt,updatedAt:n.updatedAt,attachments:atts});
+  }
+  return {app:"Diary Kita",version:1,exportedAt:new Date().toISOString(),notes:out};
+}
+function csvCell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+function notesToCsv(list){
+  var rows=[["Judul","Tanggal","Kategori","Lokasi","Status","Isi Catatan","Lampiran","Di-pin"]];
+  list.forEach(function(n){
+    rows.push([n.title||"",n.date||"",n.category||"",n.location||"",n.status||"",n.body||"",
+      (n.attachments||[]).map(function(a){return a.name;}).join("; "),n.pinned?"Ya":"Tidak"]);
+  });
+  return "\ufeff"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\r\n");
+}
+function notesToExcelHtml(list){
+  var rows=list.map(function(n){
+    return "<tr><td>"+esc(n.title)+"</td><td>"+esc(fmtDate(n.date))+"</td><td>"+esc(n.category)+"</td><td>"+
+      esc(n.location)+"</td><td>"+esc(n.status)+"</td><td>"+esc(n.body).replace(/\n/g,"<br>")+"</td><td>"+
+      esc((n.attachments||[]).map(function(a){return a.name;}).join("; "))+"</td><td>"+(n.pinned?"Ya":"Tidak")+"</td></tr>";
+  }).join("");
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">'+
+    '<style>table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif}th{background:#0e7c7b;color:#fff;font-weight:bold}th,td{border:1px solid #b9cdd1;padding:8px;vertical-align:top}td{mso-number-format:"\\@"}</style></head><body>'+
+    '<h2>Diary Kita — Catatan Pekerjaan</h2><p>Diexport '+esc(fmtDateTime(Date.now()))+'</p>'+
+    '<table><tr><th>Judul</th><th>Tanggal</th><th>Kategori</th><th>Lokasi</th><th>Status</th><th>Isi Catatan</th><th>Lampiran</th><th>Di-pin</th></tr>'+
+    rows+'</table></body></html>';
+}
+async function notesToWordHtml(list){
+  var parts=[];
+  for(var i=0;i<list.length;i++){
+    var n=list[i], imgs="";
+    for(var j=0;j<(n.attachments||[]).length;j++){
+      var a=n.attachments[j];
+      if(kindOf(a)==="image"){
+        imgs+='<p><img src="data:'+esc(a.type||"image/png")+';base64,'+(await blobToBase64(a.blob))+'" style="max-width:480px" alt="'+esc(a.name)+'"><br><small>'+esc(a.name)+'</small></p>';
+      }
+    }
+    var files=(n.attachments||[]).filter(function(a){return kindOf(a)!=="image";})
+      .map(function(a){return esc(a.name)+" ("+esc(fmtSize(a.size))+")";}).join(", ");
+    parts.push('<h2 style="color:#0b3d40;border-bottom:2px solid #0e7c7b;padding-bottom:6px">'+esc(n.title||"Tanpa judul")+'</h2>'+
+      '<p style="color:#555;font-size:11pt">'+esc(fmtDate(n.date))+(n.category?" · "+esc(n.category):"")+" · Status: "+esc(n.status)+(n.location?" · "+esc(n.location):"")+'</p>'+
+      '<p style="white-space:pre-wrap;line-height:1.6">'+esc(n.body||"")+'</p>'+imgs+
+      (files?'<p style="font-size:10.5pt;color:#444"><b>Lampiran file:</b> '+files+'<br><small>File asli tersimpan di Diary Kita / backup JSON.</small></p>':""));
+  }
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">'+
+    '<style>body{font-family:Calibri,Arial,sans-serif;color:#16262c}h1{color:#0b3d40;text-align:center}</style></head><body>'+
+    '<h1>Diary Kita</h1><p style="text-align:center;color:#555">Catatan Pekerjaan &amp; File · Diexport '+esc(fmtDateTime(Date.now()))+'</p>'+
+    parts.join('<hr style="border:none;border-top:1px solid #ccc;margin:24px 0">')+'</body></html>';
+}
+async function printHtml(list){
+  var parts=[];
+  for(var i=0;i<list.length;i++){
+    var n=list[i], imgs="";
+    for(var j=0;j<(n.attachments||[]).length;j++){
+      var a=n.attachments[j];
+      if(kindOf(a)==="image") imgs+='<img src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'">';
+    }
+    var files=(n.attachments||[]).map(function(a){return esc(a.name);}).join(", ");
+    parts.push('<div class="print-note"><h2>'+esc(n.title||"Tanpa judul")+'</h2>'+
+      '<div class="p-meta">'+esc(fmtDate(n.date))+(n.category?" · "+esc(n.category):"")+" · Status: "+esc(n.status)+(n.location?" · "+esc(n.location):"")+'</div>'+
+      (n.body?'<div class="p-body">'+esc(n.body)+'</div>':"")+imgs+
+      (files?'<div class="p-files"><b>Lampiran:</b> '+files+'</div>':"")+'</div>');
+  }
+  return '<div class="print-doc"><h1>Diary Kita</h1><div class="p-sub">Catatan Pekerjaan &amp; File · '+esc(fmtDateTime(Date.now()))+'</div>'+
+    (parts.join("")||'<p style="text-align:center">Belum ada catatan.</p>')+'</div>';
+}
+async function exportNotes(list,format){
+  if(!list.length){ toast("Belum ada catatan untuk diexport. Tambah atau import catatan dulu ya.",true); return; }
+  var single=list.length===1;
+  var base=single?("diary-kita-"+safeName(list[0].title)):("diary-kita-"+stamp());
+  try{
+    if(format==="backup"){
+      var backup=await notesToBackup(list);
+      downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),base+"-backup.json");
+      toast("Backup JSON terunduh, termasuk semua lampiran. Simpan file ini untuk import/pindah perangkat.");
+    }else if(format==="word"){
+      downloadBlob(new Blob(["\ufeff"+await notesToWordHtml(list)],{type:"application/msword"}),base+".doc");
+      toast("File Word (.doc) terunduh.");
+    }else if(format==="excel"){
+      downloadBlob(new Blob(["\ufeff"+notesToExcelHtml(list)],{type:"application/vnd.ms-excel"}),base+".xls");
+      toast("File Excel (.xls) terunduh.");
+    }else if(format==="csv"){
+      downloadBlob(new Blob([notesToCsv(list)],{type:"text/csv;charset=utf-8"}),base+".csv");
+      toast("File CSV terunduh.");
+    }else if(format==="pdf"){
+      var html=await printHtml(list);
+      $("printPreview").innerHTML=html;
+      $("printArea").innerHTML=html;
+      $("printWrap").classList.add("open");
+    }
+  }catch(err){
+    toast("Export gagal: "+(err&&err.message?err.message:err),true);
+  }
+}
+document.querySelectorAll("#exportMenu [data-export]").forEach(function(b){
+  b.addEventListener("click",function(){ exportNotes(notes.slice(),b.getAttribute("data-export")); });
+});
+document.querySelectorAll("#vExportMenu [data-vexport]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var n=findNote(viewingId); if(n) exportNotes([n],b.getAttribute("data-vexport"));
+  });
+});
+$("printClose").addEventListener("click",function(){ $("printWrap").classList.remove("open"); });
+$("printCancelBtn").addEventListener("click",function(){ $("printWrap").classList.remove("open"); });
+$("printWrap").addEventListener("click",function(ev){ if(ev.target===this) this.classList.remove("open"); });
+$("printNowBtn").addEventListener("click",function(){
+  toast("Jendela cetak dibuka — pilih “Simpan sebagai PDF” sebagai tujuan untuk membuat file PDF.");
+  setTimeout(function(){ try{ window.print(); }catch(e){} },250);
+});
+
+/* ================= text extraction (docx/xlsx/txt/csv) ================= */
+async function unzipEntries(buf){
+  var view=new DataView(buf), bytes=new Uint8Array(buf);
+  var eocd=-1;
+  for(var i=buf.byteLength-22;i>=0 && i>buf.byteLength-66000;i--){
+    if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  }
+  if(eocd<0) throw new Error("format ZIP tidak dikenali");
+  var count=view.getUint16(eocd+10,true), cdOff=view.getUint32(eocd+16,true);
+  var entries={}, pos=cdOff, dec=new TextDecoder();
+  for(var c=0;c<count;c++){
+    if(view.getUint32(pos,true)!==0x02014b50) break;
+    var method=view.getUint16(pos+10,true);
+    var compSize=view.getUint32(pos+20,true);
+    var nameLen=view.getUint16(pos+28,true), extraLen=view.getUint16(pos+30,true), commentLen=view.getUint16(pos+32,true);
+    var localOff=view.getUint32(pos+42,true);
+    var name=dec.decode(bytes.subarray(pos+46,pos+46+nameLen));
+    var lNameLen=view.getUint16(localOff+26,true), lExtraLen=view.getUint16(localOff+28,true);
+    var dataStart=localOff+30+lNameLen+lExtraLen;
+    entries[name]={method:method,data:bytes.subarray(dataStart,dataStart+compSize)};
+    pos+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+async function inflateEntry(entry){
+  if(entry.method===0) return entry.data;
+  if(entry.method!==8) throw new Error("metode kompresi tidak didukung");
+  if(typeof DecompressionStream==="undefined") throw new Error("browser tidak mendukung pembacaan ZIP");
+  var stream=new Blob([entry.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  var buf=await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+function xmlText(xml){
+  var doc=new DOMParser().parseFromString(xml,"text/xml");
+  return doc;
+}
+async function extractDocx(blob){
+  var entries=await unzipEntries(await blob.arrayBuffer());
+  var entry=entries["word/document.xml"];
+  if(!entry) throw new Error("isi dokumen Word tidak ditemukan");
+  var xml=new TextDecoder().decode(await inflateEntry(entry));
+  var paras=xml.split(/<\/w:p>/).map(function(p){
+    var texts=[], re=/<w:t[^>]*>([^<]*)<\/w:t>/g, m;
+    while((m=re.exec(p))!==null) texts.push(m[1]);
+    return texts.join("");
+  });
+  var tmp=document.createElement("textarea");
+  return paras.map(function(p){ tmp.innerHTML=p; return tmp.value; }).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+async function extractXlsx(blob){
+  var entries=await unzipEntries(await blob.arrayBuffer());
+  var shared=[];
+  if(entries["xl/sharedStrings.xml"]){
+    var sxml=new TextDecoder().decode(await inflateEntry(entries["xl/sharedStrings.xml"]));
+    var sdoc=xmlText(sxml);
+    Array.from(sdoc.getElementsByTagName("si")).forEach(function(si){
+      shared.push(Array.from(si.getElementsByTagName("t")).map(function(t){return t.textContent;}).join(""));
+    });
+  }
+  var sheetNames=Object.keys(entries).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k);}).sort();
+  if(!sheetNames.length) throw new Error("sheet Excel tidak ditemukan");
+  var out=[];
+  for(var s=0;s<sheetNames.length;s++){
+    var xml=new TextDecoder().decode(await inflateEntry(entries[sheetNames[s]]));
+    var doc=xmlText(xml), lines=[];
+    Array.from(doc.getElementsByTagName("row")).forEach(function(row){
+      var cells=Array.from(row.getElementsByTagName("c")).map(function(c){
+        var t=c.getAttribute("t");
+        var v=c.getElementsByTagName("v")[0];
+        var is=c.getElementsByTagName("t")[0];
+        if(t==="s" && v) return shared[+v.textContent]||"";
+        if(t==="inlineStr" && is) return is.textContent;
+        return v?v.textContent:"";
+      });
+      if(cells.some(function(x){return String(x).trim()!=="";})) lines.push(cells.join("\t"));
+    });
+    if(lines.length) out.push((sheetNames.length>1?("=== Sheet "+(s+1)+" ===\n"):"")+lines.join("\n"));
+  }
+  return out.join("\n\n").trim();
+}
+async function extractText(blob,name){
+  var e=extOf(name);
+  if(e==="docx") return extractDocx(blob);
+  if(e==="xlsx") return extractXlsx(blob);
+  if(["txt","csv","tsv","md","log"].indexOf(e)>=0) return blob.text();
+  throw new Error("format ."+e+" tidak bisa dibaca sebagai teks");
+}
+
+/* ================= import ================= */
+$("importBtn").addEventListener("click",function(){ $("importInput").click(); });
+$("emptyImportBtn").addEventListener("click",function(){ $("importInput").click(); });
+$("importInput").addEventListener("change",async function(){
+  var files=Array.from(this.files||[]); this.value="";
+  if(files.length) await importFiles(files);
+});
+function parseDelimited(text,delim){
+  var rows=[],row=[],cell="",inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(inQ){
+      if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else inQ=false; }
+      else cell+=ch;
+    }else if(ch==='"') inQ=true;
+    else if(ch===delim){ row.push(cell); cell=""; }
+    else if(ch==="\n"){ row.push(cell); rows.push(row); row=[]; cell=""; }
+    else if(ch!=="\r") cell+=ch;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(function(r){return r.some(function(c){return String(c).trim()!=="";});});
+}
+function notesFromDelimited(text,delim,filename){
+  var rows=parseDelimited(text,delim);
+  if(!rows.length) return [];
+  var header=rows[0].map(function(h){return String(h).trim().toLowerCase();});
+  var idx=function(names){ for(var i=0;i<names.length;i++){ var j=header.indexOf(names[i]); if(j>=0) return j; } return -1; };
+  var iTitle=idx(["judul","title","nama","pekerjaan"]);
+  var hasHeader=iTitle>=0||idx(["tanggal","date","kategori","status","isi","catatan"])>=0;
+  var map={title:iTitle,date:idx(["tanggal","date"]),category:idx(["kategori","category"]),
+    location:idx(["lokasi","location"]),status:idx(["status"]),body:idx(["isi catatan","isi","catatan","body","keterangan","deskripsi"])};
+  var dataRows=hasHeader?rows.slice(1):rows;
+  return dataRows.map(function(r,i){
+    var get=function(j){ return j>=0&&r[j]!=null?String(r[j]).trim():""; };
+    var title=get(map.title)||String(r[0]||"").trim()||("Catatan import "+(i+1));
+    var body=get(map.body);
+    if(!body && !hasHeader) body=r.slice(1).join(" · ");
+    var date=get(map.date);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date=todayStr();
+    var status=get(map.status);
+    if(["Belum","Sedang","Selesai"].indexOf(status)<0) status="Belum";
+    return {id:uid(),title:title,date:date,category:get(map.category)||"Import",location:get(map.location),
+      status:status,body:body,pinned:false,createdAt:Date.now(),updatedAt:Date.now(),attachments:[]};
+  });
+}
+var pendingBackup=null;
+async function importFiles(files){
+  var added=0, messages=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i], e=extOf(f.name);
+    try{
+      if(e==="json"){
+        var data=JSON.parse(await f.text());
+        if(data && data.app==="Diary Kita" && Array.isArray(data.notes)){
+          pendingBackup=data.notes.map(function(n){
+            return {id:n.id||uid(),title:n.title||"Tanpa judul",date:n.date||todayStr(),category:n.category||"",
+              location:n.location||"",status:["Belum","Sedang","Selesai"].indexOf(n.status)>=0?n.status:"Belum",
+              body:n.body||"",pinned:!!n.pinned,createdAt:n.createdAt||Date.now(),updatedAt:n.updatedAt||Date.now(),
+              attachments:(n.attachments||[]).map(function(a){
+                var blob=base64ToBlob(a.data,a.type);
+                return {id:a.id||uid(),name:a.name||"lampiran",type:a.type||blob.type,size:a.size||blob.size,blob:blob};
+              })};
+          });
+          if(notes.length===0){
+            for(var k=0;k<pendingBackup.length;k++){ await store.putNote(pendingBackup[k]); notes.push(pendingBackup[k]); }
+            added+=pendingBackup.length; pendingBackup=null;
+            messages.push("Backup Diary Kita berhasil diimport.");
+          }else{
+            $("importChoiceText").textContent="File backup berisi "+pendingBackup.length+" catatan, sedangkan diary sekarang punya "+notes.length+" catatan. Gabung akan menambahkan catatan backup ke data sekarang. Ganti semua akan menghapus data sekarang lalu memakai isi backup.";
+            $("importChoiceWrap").classList.add("open");
+          }
+          continue;
+        }
+        throw new Error("bukan backup Diary Kita");
+      }
+      if(e==="csv"||e==="tsv"){
+        var list=notesFromDelimited(await f.text(), e==="tsv"?"\t":",", f.name);
+        for(var c=0;c<list.length;c++){ await store.putNote(list[c]); notes.push(list[c]); }
+        added+=list.length;
+        messages.push(f.name+": "+list.length+" catatan dibuat dari "+e.toUpperCase()+".");
+        continue;
+      }
+      if(e==="txt"||e==="md"){
+        var txtNote={id:uid(),title:f.name.replace(/\.[^.]+$/,""),date:todayStr(),category:"Import",location:"",
+          status:"Belum",body:await f.text(),pinned:false,createdAt:Date.now(),updatedAt:Date.now(),
+          attachments:[{id:uid(),name:f.name,type:f.type||"text/plain",size:f.size,blob:f}]};
+        await store.putNote(txtNote); notes.push(txtNote); added++;
+        continue;
+      }
+      /* foto / pdf / word / excel / file lain -> catatan baru + lampiran asli */
+      var body="", noteMsg="";
+      if(e==="docx"||e==="xlsx"){
+        try{
+          body=await extractText(f,f.name);
+          if(body) noteMsg="Isi "+f.name+" dibaca menjadi isi catatan, file aslinya tetap dilampirkan.";
+        }catch(err){
+          noteMsg="Isi "+f.name+" tidak bisa dibaca langsung di browser ini, tapi file aslinya tetap tersimpan sebagai lampiran dan bisa diunduh/dibuka di aplikasi aslinya.";
+        }
+      }
+      var kind=kindOf({name:f.name,type:f.type});
+      var note={id:uid(),title:f.name.replace(/\.[^.]+$/,""),date:todayStr(),
+        category:kind==="image"?"Foto":kind==="pdf"?"Dokumen PDF":kind==="word"?"Dokumen Word":kind==="excel"?"Dokumen Excel":"File",
+        location:"",status:"Belum",body:body,pinned:false,createdAt:Date.now(),updatedAt:Date.now(),
+        attachments:[{id:uid(),name:f.name,type:f.type||"application/octet-stream",size:f.size,blob:f}]};
+      await store.putNote(note); notes.push(note); added++;
+      if(noteMsg) messages.push(noteMsg);
+    }catch(err){
+      messages.push("Gagal import "+f.name+": "+(err&&err.message?err.message:err));
+    }
+  }
+  renderAll();
+  if(added) toast(added+" catatan berhasil diimport ke Diary Kita.");
+  messages.forEach(function(m){ toast(m, m.indexOf("Gagal")===0); });
+}
+$("importMergeBtn").addEventListener("click",async function(){
+  $("importChoiceWrap").classList.remove("open");
+  if(!pendingBackup) return;
+  var existing=new Set(notes.map(function(n){return n.id;}));
+  for(var i=0;i<pendingBackup.length;i++){
+    var n=pendingBackup[i];
+    if(existing.has(n.id)) n.id=uid();
+    await store.putNote(n); notes.push(n);
+  }
+  toast(pendingBackup.length+" catatan backup digabung ke diary.");
+  pendingBackup=null; renderAll();
+});
+$("importReplaceBtn").addEventListener("click",async function(){
+  $("importChoiceWrap").classList.remove("open");
+  if(!pendingBackup) return;
+  await store.clearNotes(); notes=[];
+  for(var i=0;i<pendingBackup.length;i++){ await store.putNote(pendingBackup[i]); notes.push(pendingBackup[i]); }
+  toast("Data diganti dengan isi backup ("+pendingBackup.length+" catatan).");
+  pendingBackup=null; renderAll();
+});
+$("importCancelBtn").addEventListener("click",function(){
+  $("importChoiceWrap").classList.remove("open"); pendingBackup=null;
+  toast("Import backup dibatalkan.");
+});
+
+/* ================= init ================= */
+(async function init(){
+  DB=await openDB();
+  if(!DB) toast("Penyimpanan browser tidak tersedia di sesi ini, data hanya bertahan selama halaman dibuka. Export backup sebelum menutup.",true);
+  await refreshAuthMode();
+  setTimeout(function(){ $("authPass").focus(); },80);
+})();
+</script>
+</body>
+</html>
