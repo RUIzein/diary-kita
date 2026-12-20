@@ -125,7 +125,7 @@ aside.sidebar{background:linear-gradient(180deg,var(--teal-dark),#0a3134);color:
 .side-nav .count{margin-left:auto;background:rgba(255,255,255,.16);border-radius:999px;font-size:12px;font-weight:800;padding:1px 9px}
 .side-foot{margin-top:auto;display:grid;gap:9px}
 .side-storage{font-size:12px;line-height:1.6;opacity:.8;background:rgba(255,255,255,.07);border-radius:12px;padding:11px 13px}
-.btn-logout{background:var(--danger);border:1px solid var(--danger);color:#fff;border-radius:12px;font-weight:800;
+.btn-logout{background:#c93a3a;border:1px solid #c93a3a;color:#fff;border-radius:12px;font-weight:800;
   display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;min-height:46px;width:100%}
 .btn-logout:hover{filter:brightness(1.08)}
 .btn-side{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#eaf6f5;border-radius:12px;
@@ -190,6 +190,80 @@ main.content{padding:24px 28px 60px;max-width:1240px;width:100%;margin:0 auto;mi
 .empty p{color:var(--muted);line-height:1.65;max-width:440px;margin:0 auto 22px;font-size:14.5px}
 .empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .result-info{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:12px}
+main.content{max-width:1460px}
+.account-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.account-bar p{font-size:13px;color:var(--muted);font-weight:600}
+.btn-logout-top{margin-left:auto;background:#c93a3a;border:1px solid #c93a3a;color:#fff;border-radius:11px;
+  font-weight:800;display:inline-flex;align-items:center;gap:7px;padding:8px 18px;min-height:42px;font-size:14px}
+.btn-logout-top:hover{filter:brightness(1.1)}
+.notes-head-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.notes-head-row .result-info{margin:0;flex:1;min-width:180px}
+.display-toggle{display:flex;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px}
+.display-toggle button{border:none;background:transparent;border-radius:8px;padding:6px 16px;font-weight:800;
+  font-size:13px;color:var(--muted);min-height:36px}
+.display-toggle button.on{background:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.display-toggle button.on{color:#06282a}}
+.notes-table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:auto;max-height:74dvh;box-shadow:var(--shadow)}
+table.notes-table{width:100%;min-width:1040px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
+.notes-table th{position:sticky;top:0;z-index:2;background:var(--card2);color:var(--muted);font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:11px 8px;
+  border-bottom:1.5px solid var(--border);line-height:1.35;overflow-wrap:anywhere}
+.notes-table td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.notes-table tbody tr:hover{background:var(--card2)}
+.notes-table tr.pinned-row td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
+.notes-table .c-pin .icon-btn,.notes-table .c-actions .icon-btn{width:34px;height:34px;min-height:34px;border-radius:9px}
+.notes-table .c-title b{display:block;font-size:14.5px;letter-spacing:-.01em;cursor:pointer;overflow-wrap:anywhere}
+.notes-table .c-title b:hover{color:var(--teal)}
+.notes-table .c-title small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.notes-table .c-date,.notes-table .c-updated{color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+.notes-table .chip{white-space:normal;text-align:center;line-height:1.35}
+.notes-table .c-body{color:var(--muted);line-height:1.55}
+.notes-table .c-body>div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.notes-table .att-cell{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.notes-table .att-cell img{width:40px;height:40px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer}
+.notes-table .att-cell .file-badge{padding:4px 7px}
+.notes-table .att-cell .file-badge{max-width:100%}
+.notes-table .att-cell .file-badge span.name{max-width:60px}
+.notes-table .att-count{font-size:11.5px;color:var(--muted);font-weight:700;width:100%}
+.notes-table .act-cell{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.notes-table .act-cell .btn.small{padding:6px 6px;flex:1 1 50px}
+.notes-table .act-cell .icon-btn{flex:1 1 34px}
+.notes-table .dash{color:var(--muted)}
+.account-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0 4px}
+.account-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:9px}
+.account-card .ac-head{display:flex;gap:10px;align-items:center}
+.account-card .ac-head b{display:block;font-size:15px}
+.account-card .ac-head small{color:var(--muted);font-size:12.5px}
+.account-card .btn{margin-top:auto;width:100%}
+.chip.ac-pending{background:var(--amber-soft);color:var(--amber);align-self:flex-start}
+.chip.ac-active{background:var(--green-soft);color:var(--green);align-self:flex-start}
+.chip.ac-off{background:var(--danger-soft);color:var(--danger);align-self:flex-start}
+input.input:disabled,select.input:disabled{opacity:.65;background:var(--card2);cursor:not-allowed}
+@media (max-width:760px){
+  .account-cards{grid-template-columns:1fr}
+  .notes-table-wrap{overflow:visible;max-height:none;background:transparent;border:none;border-radius:0;box-shadow:none}
+  table.notes-table{min-width:0;display:block}
+  .notes-table colgroup,.notes-table thead{display:none}
+  .notes-table tbody{display:grid;gap:12px}
+  .notes-table tr{display:block;position:relative;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:14px 16px}
+  .notes-table td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:7px 0;
+    border-bottom:1px dashed var(--border);text-align:right}
+  .notes-table td::before{content:attr(data-label);font-size:11px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--muted);text-align:left;flex:none}
+  .notes-table td.c-title{display:block;text-align:left;border-bottom:none;padding:0 52px 4px 0}
+  .notes-table td.c-title::before,.notes-table td.c-pin::before,.notes-table td.c-actions::before{display:none}
+  .notes-table .c-title b{font-size:16.5px}
+  .notes-table td.c-pin{position:absolute;top:10px;right:12px;border:none;padding:0}
+  .notes-table td.c-body,.notes-table td.c-attach{display:block;text-align:left}
+  .notes-table td.c-body::before,.notes-table td.c-attach::before{display:block;margin-bottom:5px}
+  .notes-table .c-date,.notes-table .c-updated{white-space:normal}
+  .notes-table td.c-actions{display:block;border-bottom:none;padding-top:11px}
+  .notes-table .act-cell{flex-wrap:wrap}
+  .notes-table .act-cell .btn.small{flex:1;min-height:40px}
+}
 
 /* ---------- drawer & modals ---------- */
 .overlay{position:fixed;inset:0;background:rgba(6,26,28,.55);backdrop-filter:blur(3px);z-index:80;display:none}
@@ -520,8 +594,7 @@ button.chat-result-item:hover{border-color:#ff8a5c}
   .modal{padding:21px 18px}
   .pdf-frame{height:340px}
   .side-brand small{display:none}
-  .btn-logout span{display:none}
-  .btn-logout{padding:9px 12px}
+  .btn-logout{padding:9px 12px;font-size:13px}
 }
 @media print{
   body>*{display:none!important}
@@ -587,7 +660,6 @@ button.chat-result-item:hover{border-color:#ff8a5c}
       </nav>
     </div>
     <div class="side-foot">
-      <div class="side-storage">Data tersimpan di browser perangkat ini. Export backup JSON secara berkala agar aman &amp; bisa dipindah.</div>
       <button type="button" class="btn-side" id="settingsBtn">
         <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>
         <span>Pengaturan</span>
@@ -596,11 +668,18 @@ button.chat-result-item:hover{border-color:#ff8a5c}
         <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
         <span>Logout</span>
       </button>
+      <div class="side-storage">Data tersimpan di browser perangkat ini. Export backup JSON secara berkala agar aman &amp; bisa dipindah.</div>
     </div>
   </aside>
 
   <main class="content">
-    <p id="accountLine" style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px">Masuk sebagai <b style="color:var(--text)">Bos Raja</b> (admin · Administrator)</p>
+    <div class="account-bar">
+      <p id="accountLine">Masuk sebagai <b style="color:var(--text)">Bos Raja</b> (admin · Administrator)</p>
+      <button type="button" class="btn-logout-top" id="logoutBtnTop">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+        Logout
+      </button>
+    </div>
     <div class="view-tabs" role="tablist" aria-label="Menu Diary Kita">
       <button type="button" role="tab" data-view="notes" class="active" aria-selected="true">
         <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -686,8 +765,33 @@ button.chat-result-item:hover{border-color:#ff8a5c}
       </div>
     </div>
 
-    <p class="result-info" id="resultInfo"></p>
-    <div class="notes-grid" id="notesGrid"></div>
+    <div class="notes-head-row">
+      <p class="result-info" id="resultInfo"></p>
+      <div class="display-toggle" role="group" aria-label="Tampilan catatan">
+        <button type="button" id="viewTableBtn" class="on" aria-pressed="true">Tabel</button>
+        <button type="button" id="viewCardBtn" aria-pressed="false">Kartu</button>
+      </div>
+    </div>
+    <div id="notesResults">
+      <div class="notes-table-wrap" id="notesTableWrap">
+        <table class="notes-table" id="notesTable" aria-label="Tabel catatan pekerjaan">
+          <colgroup>
+            <col style="width:42px" /><col style="width:140px" /><col style="width:84px" />
+            <col style="width:80px" /><col style="width:74px" /><col style="width:70px" />
+            <col style="width:88px" /><col style="width:138px" /><col style="width:104px" />
+            <col style="width:88px" /><col style="width:132px" />
+          </colgroup>
+          <thead><tr>
+            <th scope="col">Pin</th><th scope="col">Judul</th><th scope="col">Tanggal</th>
+            <th scope="col">Kategori</th><th scope="col">Status</th><th scope="col">Lokasi</th>
+            <th scope="col">Pemilik</th><th scope="col">Isi Ringkas</th><th scope="col">Lampiran</th>
+            <th scope="col">Terakhir Diubah</th><th scope="col">Aksi</th>
+          </tr></thead>
+          <tbody id="notesTableBody"></tbody>
+        </table>
+      </div>
+      <div class="notes-grid hidden" id="notesGrid"></div>
+    </div>
     <div class="empty hidden" id="emptyState">
       <div class="art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></div>
       <h3 id="emptyTitle">Diary masih kosong</h3>
@@ -968,10 +1072,25 @@ button.chat-result-item:hover{border-color:#ff8a5c}
     <div class="settings-box" id="accountBox">
       <h4>Akun Diary Kita</h4>
       <p><b>Bos Raja</b> (ID <b>admin</b>, Administrator) punya akses penuh. Administrator lain (Fakhri, Fathimah) juga akses penuh termasuk mengelola akun. Akun istri bisa melihat/menambah/mengedit catatan &amp; file, mencari dokumen, membuat laporan, dan memakai Peta GPS — tanpa bisa mengelola akun. Fakhri bertanggung jawab atas laporan akun <b>fakhri</b> dan Fathimah atas laporan akun <b>fathimah</b> — catatan/file/jejak GPS baru dicap pemilik akun pembuatnya, dan laporan di Kantor 3D bisa diminta per pemilik. Password setiap akun dibuat langsung di sini dan hanya disimpan sebagai hash di browser ini, tidak pernah ditulis di kode web.</p>
+      <div class="account-cards" id="presetCards">
+        <div class="account-card">
+          <div class="ac-head"><div class="avatar" style="background:var(--teal)" aria-hidden="true">F</div>
+            <div><b>Fakhri</b><small>ID: fakhri · Administrator</small></div></div>
+          <span class="chip ac-pending">Belum dibuat</span>
+          <p>Klik tombol di bawah, lalu buat passwordnya langsung di form aplikasi ini. Password hanya disimpan sebagai hash di browser ini.</p>
+          <button type="button" class="btn primary" id="presetFakhriBtn">Buat Akun Fakhri</button>
+        </div>
+        <div class="account-card">
+          <div class="ac-head"><div class="avatar" style="background:#b3548f" aria-hidden="true">F</div>
+            <div><b>Fathimah</b><small>ID: fathimah · Administrator</small></div></div>
+          <span class="chip ac-pending">Belum dibuat</span>
+          <p>Klik tombol di bawah, lalu buat passwordnya langsung di form aplikasi ini. Password hanya disimpan sebagai hash di browser ini.</p>
+          <button type="button" class="btn primary" id="presetFathimahBtn">Buat Akun Fathimah</button>
+        </div>
+      </div>
       <div class="row">
         <button type="button" class="btn" id="presetWifeBtn">Buat Akun Istri</button>
-        <button type="button" class="btn" id="presetFakhriBtn">Buat Akun Fakhri — Administrator</button>
-        <button type="button" class="btn" id="presetFathimahBtn">Buat Akun Fathimah — Administrator</button>
+        <button type="button" class="btn" id="accResetBtn">Form Akun Lain</button>
       </div>
       <p class="account-status" id="accountListStatus" style="margin-top:14px">Memuat daftar akun…</p>
       <div id="accountList" style="display:grid;gap:9px;margin-bottom:16px"></div>
@@ -987,6 +1106,7 @@ button.chat-result-item:hover{border-color:#ff8a5c}
       <div class="row">
         <button type="button" class="btn primary" id="accSaveBtn">Buat Akun</button>
       </div>
+      <p id="accFormHint" style="margin-top:10px"></p>
       <p style="margin-top:13px">Catatan jujur: versi GitHub ini menyimpan data di browser perangkat itu (IndexedDB), jadi akun-akun ini bekerja di browser/perangkat yang sama, atau di perangkat lain setelah administrator import Backup JSON Diary Kita di sana. Data tidak tersinkron otomatis antar-perangkat.</p>
     </div>
     <div class="settings-box">
@@ -1087,6 +1207,11 @@ function fmtDate(s){
   var p=String(s).split("-"); if(p.length!==3) return s;
   var d=new Date(+p[0],+p[1]-1,+p[2]);
   return d.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function fmtDateShort(s){
+  if(!s) return "-";
+  var p=String(s).split("-"); if(p.length!==3) return s;
+  return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
 }
 function fmtDateTime(ts){
   if(!ts) return "-";
@@ -1243,7 +1368,10 @@ function editedByText(item){
 function roleLabel(u){ return u.id+" · "+u.role; }
 function applyCurrentUserUI(){
   $("sideAvatar").textContent=(currentUser.name||"?").trim().charAt(0).toUpperCase()||"?";
-  $("sideAvatar").style.background=currentUser.isAdmin?"var(--amber)":"#d96b9b";
+  $("sideAvatar").style.background=currentUser.id==="admin"?"var(--amber)"
+    :currentUser.id==="fakhri"?"var(--teal)"
+    :currentUser.id==="fathimah"?"#b3548f"
+    :currentUser.isAdmin?"var(--teal)":"#d96b9b";
   $("sideUserName").textContent=currentUser.name;
   $("sideUserRole").textContent=roleLabel(currentUser);
   $("accountLine").innerHTML="Masuk sebagai <b style=\"color:var(--text)\">"+esc(currentUser.name)+"</b> ("+esc(roleLabel(currentUser))+")";
@@ -1303,10 +1431,11 @@ async function refreshAuthMode(){
   var auth=await store.getMeta("auth");
   await loadAccounts();
   authMode = auth ? "login" : "setup";
-  if(!$("authId").value.trim()) $("authId").value="admin";
+  $("authId").placeholder="admin / fakhri / fathimah / istri";
   $("authTitle").textContent="Diary Kita";
   $("authPassLabel").textContent="Password";
   if(authMode==="setup"){
+    $("authId").value="admin";
     $("authPass").placeholder="Minimal 6 karakter";
     $("authPass").setAttribute("autocomplete","new-password");
     $("authSubmit").textContent="Simpan Password & Masuk";
@@ -1366,23 +1495,33 @@ $("authForm").addEventListener("submit",async function(ev){
     authFail("Terjadi kendala: "+(err && err.message ? err.message : err));
   }finally{ btn.disabled=false; }
 });
-$("logoutBtn").addEventListener("click",async function(){
-  var name=currentUser.name;
+async function doLogout(){
+  var name=currentUser.name, id=currentUser.id;
+  var ok=await showConfirm("Logout dari akun ini?",
+    "Kamu akan keluar dari akun "+name+" ("+id+"). Catatan, lampiran, akun, dan jejak GPS di browser ini tidak terhapus. Setelah logout, masuk lagi dengan ID admin, fakhri, fathimah, atau istri.",
+    "Ya, logout");
+  if(!ok) return;
   await stopGps(true);
   if(typeof officeStop==="function") officeStop();
   $("officeChatLog").innerHTML=""; officeCurrentPerson="all";
-  notes=[]; viewingId=null;
+  ["settingsWrap","viewerWrap","confirmWrap"].forEach(function(x){ $(x).classList.remove("open"); });
+  $("editorDrawer").classList.remove("open"); $("editorOverlay").classList.remove("open");
+  if(typeof showView==="function") showView("notes");
+  notes=[]; viewingId=null; editingId=null;
   currentUser={id:"admin",name:"Bos Raja",role:"Administrator",isAdmin:true};
   $("appView").classList.remove("on");
   $("authView").style.display="flex";
-  $("authPass").value="";
+  $("authId").value=""; $("authPass").value="";
   await refreshAuthMode();
-  toast("Sudah logout. Sampai jumpa, "+name+".");
-  setTimeout(function(){ $("authPass").focus(); },60);
-});
+  toast("Sudah logout. Sampai jumpa, "+name+". Silakan masuk dengan akun lain.");
+  setTimeout(function(){ $("authId").focus(); },60);
+}
+$("logoutBtn").addEventListener("click",doLogout);
+$("logoutBtnTop").addEventListener("click",doLogout);
 
 /* ================= state & render ================= */
 var notes=[], viewingId=null, editingId=null, editorAttachments=[], editorStatus="Belum", editorDirty=false;
+var notesDisplayMode="table"; /* table (default) | card */
 var objectUrls=[];
 function trackUrl(u){ objectUrls.push(u); return u; }
 function revokeUrls(){ objectUrls.forEach(function(u){ try{URL.revokeObjectURL(u);}catch(e){} }); objectUrls=[]; }
@@ -1458,10 +1597,17 @@ function renderAll(){
       return '<option value="'+esc(id)+'">'+esc(sample?ownerNameOf(sample):ownerNameById(id))+'</option>';
     }).join("");
   $("ownerFilter").value=ownerIds.indexOf(curOwner)>=0?curOwner:"";
-  /* grid (object URL lampiran tidak dicabut agar preview viewer/editor tetap hidup) */
+  /* tabel/kartu (object URL lampiran tidak dicabut agar preview viewer/editor tetap hidup) */
   var list=filteredNotes();
-  var grid=$("notesGrid");
-  grid.innerHTML=list.map(noteCardHtml).join("");
+  var isTable=notesDisplayMode!=="card";
+  $("viewTableBtn").classList.toggle("on",isTable);
+  $("viewTableBtn").setAttribute("aria-pressed",isTable?"true":"false");
+  $("viewCardBtn").classList.toggle("on",!isTable);
+  $("viewCardBtn").setAttribute("aria-pressed",!isTable?"true":"false");
+  $("notesTableWrap").classList.toggle("hidden",!isTable||list.length===0);
+  $("notesGrid").classList.toggle("hidden",isTable||list.length===0);
+  if(isTable) $("notesTableBody").innerHTML=list.map(noteRowHtml).join("");
+  else $("notesGrid").innerHTML=list.map(noteCardHtml).join("");
   var hasFilter=$("searchInput").value||$("categoryFilter").value||$("ownerFilter").value||st||$("dateFrom").value||$("dateTo").value;
   $("resultInfo").textContent = notes.length===0 ? "" :
     "Menampilkan "+list.length+" dari "+notes.length+" catatan"+(hasFilter?" (filter aktif)":"");
@@ -1473,19 +1619,56 @@ function renderAll(){
     $("emptyTitle").textContent="Diary masih kosong";
     $("emptyText").textContent="Mulai tulis catatan pekerjaan pertamamu, atau import file foto, PDF, Word, Excel, dan backup Diary Kita yang sudah ada.";
   }
-  grid.querySelectorAll("[data-act]").forEach(function(el){
+  $("notesResults").querySelectorAll("[data-act]").forEach(function(el){
     el.addEventListener("click",function(ev){
       ev.stopPropagation();
       handleCardAction(el.getAttribute("data-act"), el.getAttribute("data-id"), el);
     });
   });
   if(typeof refreshSavedPoints==="function") refreshSavedPoints();
-  grid.querySelectorAll("img[data-att]").forEach(function(img){
+  $("notesResults").querySelectorAll("img[data-att]").forEach(function(img){
     img.addEventListener("click",function(ev){
       ev.stopPropagation();
       openLightbox(img.getAttribute("data-note"), img.getAttribute("data-att"));
     });
   });
+}
+function noteAttachCellHtml(n){
+  var atts=n.attachments||[];
+  if(!atts.length) return '<span class="dash">—</span>';
+  var imgs=atts.filter(function(a){return kindOf(a)==="image";}).slice(0,3);
+  var others=atts.filter(function(a){return kindOf(a)!=="image";}).slice(0,2);
+  var shown=imgs.length+others.length;
+  return '<div class="att-cell">'+
+    imgs.map(function(a){
+      return '<img src="'+trackUrl(URL.createObjectURL(a.blob))+'" alt="'+esc(a.name)+'" title="'+esc(a.name)+'" data-note="'+n.id+'" data-att="'+a.id+'" loading="lazy" />';
+    }).join("")+
+    others.map(function(a){
+      return '<span class="file-badge" title="'+esc(a.name)+'">'+extBadge(a)+'<span class="name">'+esc(a.name)+'</span></span>';
+    }).join("")+
+    (atts.length>shown?'<span class="file-badge">+'+(atts.length-shown)+' file</span>':"")+
+    '<span class="att-count">'+atts.length+' file lampiran</span></div>';
+}
+function noteRowHtml(n){
+  return '<tr class="'+(n.pinned?"pinned-row":"")+'">'+
+    '<td class="c-pin" data-label="Pin"><button type="button" class="icon-btn'+(n.pinned?" active":"")+'" data-act="pin" data-id="'+n.id+'" aria-label="'+(n.pinned?"Lepas pin":"Pin catatan")+'" title="'+(n.pinned?"Lepas pin":"Pin di atas")+'">'+
+      '<svg class="ic" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></button></td>'+
+    '<td class="c-title" data-label="Judul"><b data-act="view" data-id="'+n.id+'">'+esc(n.title||"Tanpa judul")+'</b>'+
+      (editedByText(n)?'<small>Terakhir diedit oleh '+esc(n.lastEditedByName)+'</small>':"")+'</td>'+
+    '<td class="c-date" data-label="Tanggal">'+esc(fmtDateShort(n.date))+'</td>'+
+    '<td data-label="Kategori">'+(n.category?'<span class="chip cat">'+esc(n.category)+'</span>':'<span class="dash">—</span>')+'</td>'+
+    '<td data-label="Status">'+statusChip(n.status)+'</td>'+
+    '<td data-label="Lokasi">'+(n.location?'<span class="chip loc">'+esc(n.location)+'</span>':'<span class="dash">—</span>')+'</td>'+
+    '<td data-label="Pemilik"><span class="chip owner">'+esc(ownerNameOf(n))+'</span></td>'+
+    '<td class="c-body" data-label="Isi Ringkas">'+(n.body?'<div>'+esc(n.body)+'</div>':'<span class="dash">—</span>')+'</td>'+
+    '<td class="c-attach" data-label="Lampiran">'+noteAttachCellHtml(n)+'</td>'+
+    '<td class="c-updated" data-label="Terakhir Diubah">'+esc(fmtDateTime(n.updatedAt))+'</td>'+
+    '<td class="c-actions" data-label="Aksi"><div class="act-cell">'+
+      '<button type="button" class="btn small" data-act="view" data-id="'+n.id+'">Lihat</button>'+
+      '<button type="button" class="btn small" data-act="edit" data-id="'+n.id+'">Edit</button>'+
+      '<button type="button" class="icon-btn" data-act="duplicate" data-id="'+n.id+'" aria-label="Duplikat catatan" title="Duplikat"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
+      '<button type="button" class="icon-btn danger" data-act="delete" data-id="'+n.id+'" aria-label="Hapus catatan" title="Hapus"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>'+
+    '</div></td></tr>';
 }
 function noteCardHtml(n){
   var atts=n.attachments||[];
@@ -1573,6 +1756,9 @@ async function deleteNoteFlow(id){
   if(viewingId===id){ $("viewerWrap").classList.remove("open"); viewingId=null; }
   renderAll(); toast("Catatan dihapus.");
 }
+
+$("viewTableBtn").addEventListener("click",function(){ notesDisplayMode="table"; renderAll(); });
+$("viewCardBtn").addEventListener("click",function(){ notesDisplayMode="card"; renderAll(); });
 
 /* filters */
 ["searchInput","categoryFilter","statusFilter","ownerFilter","sortSelect","dateFrom","dateTo"].forEach(function(id){
@@ -1870,6 +2056,27 @@ document.addEventListener("keydown",function(ev){
 async function refreshAccountBox(){
   if(!currentUser.isAdmin) return;
   var list=await loadAccounts();
+  var presetDefs=[{id:"fakhri",name:"Fakhri",color:"var(--teal)"},{id:"fathimah",name:"Fathimah",color:"#b3548f"}];
+  $("presetCards").innerHTML=presetDefs.map(function(p){
+    var acc=list.find(function(a){return a.id===p.id;});
+    var status=!acc?'<span class="chip ac-pending">Belum dibuat</span>'
+      :acc.disabled?'<span class="chip ac-off">Nonaktif</span>'
+      :'<span class="chip ac-active">Sudah aktif</span>';
+    var btn=!acc?"Buat Akun "+p.name:acc.disabled?"Atur Akun "+p.name:"Ganti Password "+p.name;
+    var desc=!acc?"Klik tombol di bawah, lalu buat passwordnya langsung di form aplikasi ini. Password hanya disimpan sebagai hash di browser ini."
+      :acc.disabled?"Akun ini sedang nonaktif dan belum bisa login. Aktifkan lagi dari daftar akun di bawah, atau atur ulang lewat form."
+      :"Akun siap dipakai. Klik Logout, lalu login dengan ID "+p.id+" dan password yang dibuat di aplikasi ini.";
+    return '<div class="account-card"><div class="ac-head"><div class="avatar" style="background:'+p.color+'" aria-hidden="true">'+p.name.charAt(0)+'</div>'+
+      '<div><b>'+p.name+'</b><small>ID: '+p.id+' · Administrator</small></div></div>'+status+
+      '<p>'+desc+'</p>'+
+      '<button type="button" class="btn '+(acc?"":"primary")+'" data-preset="'+p.id+'">'+btn+'</button></div>';
+  }).join("");
+  $("presetCards").querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var pid=b.getAttribute("data-preset");
+      presetAccount(pid,pid==="fakhri"?"Fakhri":"Fathimah","Administrator","preset");
+    });
+  });
   $("accountListStatus").innerHTML="Akun terdaftar: <b>Bos Raja</b> (admin · Administrator)"+
     (list.length? " dan <b>"+list.length+" akun tambahan</b>." : ". Belum ada akun tambahan — pakai tombol siap pakai di atas.");
   var rows=['<div class="attach-item"><div class="avatar" aria-hidden="true">B</div>'+
@@ -1888,25 +2095,39 @@ async function refreshAccountBox(){
     b.addEventListener("click",function(){ handleAccountAction(b.getAttribute("data-acc-act"),b.getAttribute("data-acc-id")); });
   });
 }
-function fillAccountForm(id,name,role,existing){
+function fillAccountForm(id,name,role,existing,lock){
   $("accId").value=id; $("accName").value=name; $("accRole").value=role;
+  $("accId").disabled=!!lock;
+  $("accName").disabled=lock==="preset";
+  $("accRole").disabled=lock==="preset";
+  $("accFormHint").textContent=lock==="preset"
+    ? "ID dan peran akun ini terkunci sebagai Administrator. "+(existing
+        ? "Isi password baru bila ingin mengganti password, atau kosongkan bila tetap, lalu klik Simpan Perubahan Akun."
+        : "Buat passwordnya langsung di kolom password di atas, lalu klik Buat Akun. Setelah itu klik Logout dan login dengan ID "+id+".")
+    : lock==="id" ? "ID akun terkunci agar tidak terduplikat. Nama, peran, dan password bisa diubah."
+    : "";
   $("accPass").value="";
   $("accPass").placeholder=existing?"Kosongkan bila password tidak diganti":"Dibuat langsung di sini, tidak ditulis di kode";
   $("accPassLabel").textContent=existing?"Password baru (kosongkan bila tetap)":"Password akun (minimal 6 karakter)";
   $("accSaveBtn").textContent=existing?"Simpan Perubahan Akun":"Buat Akun";
 }
-async function presetAccount(id,name,role){
+async function presetAccount(id,name,role,lock){
   if(!currentUser.isAdmin){ toast("Hanya administrator yang bisa mengelola akun.",true); return; }
   var list=await loadAccounts();
   var existing=list.find(function(a){return a.id===id;});
-  fillAccountForm(id,existing?existing.name:name,existing?(existing.role||role):role,!!existing);
-  if(existing) toast("Akun "+existing.name+" (ID "+id+") sudah ada. Bos bisa mengubah nama/peran/passwordnya di form ini.");
+  fillAccountForm(id,existing?existing.name:name,existing?(existing.role||role):role,!!existing,lock||false);
+  if(existing) toast("Akun "+existing.name+" (ID "+id+") sudah ada dan tidak diduplikat. Isi password baru bila ingin mengganti passwordnya.");
   else toast("Form akun "+name+" siap. Buat passwordnya langsung di kolom password, lalu klik Buat Akun.");
-  setTimeout(function(){ $("accPass").focus(); },60);
+  setTimeout(function(){ $("accPass").scrollIntoView({behavior:"smooth",block:"center"}); $("accPass").focus(); },60);
 }
 $("presetWifeBtn").addEventListener("click",function(){ presetAccount("istri","Istriku","Istri"); });
-$("presetFakhriBtn").addEventListener("click",function(){ presetAccount("fakhri","Fakhri","Administrator"); });
-$("presetFathimahBtn").addEventListener("click",function(){ presetAccount("fathimah","Fathimah","Administrator"); });
+$("presetFakhriBtn").addEventListener("click",function(){ presetAccount("fakhri","Fakhri","Administrator","preset"); });
+$("presetFathimahBtn").addEventListener("click",function(){ presetAccount("fathimah","Fathimah","Administrator","preset"); });
+$("accResetBtn").addEventListener("click",function(){
+  fillAccountForm("","","Istri",false,false);
+  toast("Form akun lain siap. Isi ID, nama, peran, dan password langsung di aplikasi.");
+  setTimeout(function(){ $("accId").focus(); },60);
+});
 $("accSaveBtn").addEventListener("click",async function(){
   if(!currentUser.isAdmin){ toast("Hanya administrator yang bisa mengelola akun.",true); return; }
   var id=$("accId").value.trim().toLowerCase();
@@ -1933,11 +2154,11 @@ $("accSaveBtn").addEventListener("click",async function(){
   if(existing) list[list.indexOf(existing)]=rec; else list.push(rec);
   await saveAccounts(list);
   if(currentUser.id===id){ currentUser.name=name; currentUser.role=role; currentUser.isAdmin=isAdmin; applyCurrentUserUI(); }
-  fillAccountForm(id,name,role,true);
+  fillAccountForm(id,name,role,true,(id==="fakhri"||id==="fathimah")?"preset":"id");
   await refreshAccountBox();
   toast(existing
     ? "Akun "+name+" ("+role+") diperbarui. Login dengan ID "+id+(pass?" dan password baru":"")+"."
-    : "Akun "+name+" ("+role+") berhasil dibuat. Login dengan ID "+id+" dan password yang baru dibuat di aplikasi.");
+    : "Akun "+name+" ("+role+") berhasil dibuat. Klik Logout, lalu login dengan ID "+id+" dan password yang baru dibuat di aplikasi.");
 });
 async function handleAccountAction(act,id){
   if(!currentUser.isAdmin) return;
@@ -1945,7 +2166,8 @@ async function handleAccountAction(act,id){
   var acc=list.find(function(a){return a.id===id;});
   if(!acc) return;
   if(act==="edit"){
-    fillAccountForm(acc.id,acc.name,acc.role||(acc.isAdmin?"Administrator":"Istri"),true);
+    fillAccountForm(acc.id,acc.name,acc.role||(acc.isAdmin?"Administrator":"Istri"),true,
+      (acc.id==="fakhri"||acc.id==="fathimah")?"preset":"id");
     setTimeout(function(){ $("accName").focus(); },60);
     return;
   }
@@ -3708,7 +3930,7 @@ async function officeHandleCommand(rawText){
     }
     if(/kelola akun|buat akun|akun fakhri|akun fathimah|akun istri|pengaturan akun/.test(lower)){
       if(currentUser.isAdmin){
-        officeAddAssistant("<p>Siap, aku buka <b>Pengaturan &gt; Akun Diary Kita</b>. Di sana ada tombol siap pakai Buat Akun Istri, Fakhri — Administrator, dan Fathimah — Administrator; passwordnya dibuat langsung di aplikasi.</p>","Fakhri");
+        officeAddAssistant("<p>Siap, aku buka <b>Pengaturan &gt; Akun Diary Kita</b>. Di sana ada kartu Fakhri dan Fathimah (Administrator) serta tombol Buat Akun Istri; passwordnya dibuat langsung di aplikasi.</p>","Fakhri");
         $("settingsBtn").click();
       }else{
         officeAddAssistant("<p>Maaf "+esc(currentUser.name)+", kelola akun hanya untuk administrator (Bos Raja, Fakhri, Fathimah). Minta laporan atau cari dokumen tetap bisa lewat panel ini.</p>","Fakhri");
